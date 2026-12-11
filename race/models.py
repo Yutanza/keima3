@@ -4,22 +4,14 @@ from django.db import models
 
 from typing import Any
 
+from account.models import 登録者
+
 
 
 # Create your models here.
 
 
-class 登録者(models.Model):
-    """利用者およびKRA公式口座（ID=0）を表すDB設計器"""
-    名前 = models.CharField(max_length=100)
 
-    class Meta:
-        db_table = "登録者"
-        verbose_name = "登録者"
-        verbose_name_plural = "登録者"
-
-    def __str__(self) -> str:
-        return f"{self.id}: {self.名前}"
 
 
 class 馬(models.Model):
@@ -217,28 +209,5 @@ class 馬券購入(models.Model):
 
     def __str__(self) -> str:
         return f"{self.購入者.名前} / {self.レース.レースID} / 券種:{self.券種}"
-
-
-class 銀行(models.Model):
-    """登録者ごとの口座残高と借入を管理するDB設計器"""
-    利用者 = models.OneToOneField(
-        登録者,
-        on_delete=models.CASCADE,
-        related_name="銀行口座",
-    )
-    保有額 = models.BigIntegerField(default=0)
-    借入額 = models.BigIntegerField(default=0)
-    # 当面は凍結し、将来の新競馬場建設時の拡張余地として保持
-    KRA債保有額 = models.BigIntegerField(default=0)
-
-    class Meta:
-        db_table = "銀行"
-        verbose_name = "銀行"
-        verbose_name_plural = "銀行"
-
-    def __str__(self) -> str:
-        return f"{self.利用者.名前}の口座（保有:{self.保有額}）"
-
-
 
 

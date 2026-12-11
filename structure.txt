@@ -1,17 +1,5 @@
 .
-├── db.sqlite3
-├── keima3
-│   ├── __init__.py
-│   ├── __pycache__
-│   │   ├── __init__.cpython-312.pyc
-│   │   ├── settings.cpython-312.pyc
-│   │   └── urls.cpython-312.pyc
-│   ├── asgi.py
-│   ├── settings.py
-│   ├── urls.py
-│   └── wsgi.py
-├── manage.py
-├── race
+├── account
 │   ├── __init__.py
 │   ├── __pycache__
 │   │   ├── __init__.cpython-312.pyc
@@ -20,25 +8,75 @@
 │   │   └── models.cpython-312.pyc
 │   ├── admin.py
 │   ├── apps.py
-│   ├── engine
-│   │   ├── dumy_.py
-│   │   ├── protcol.py
-│   │   ├── race_run.py
-│   │   ├── saigen_yosoku.py
-│   │   └── yosoku.py
 │   ├── migrations
 │   │   ├── 0001_initial.py
 │   │   ├── __init__.py
 │   │   └── __pycache__
+│   │       ├── 0001_initial.cpython-312.pyc
 │   │       └── __init__.cpython-312.pyc
 │   ├── models.py
-│   ├── syussou_junbi
-│   │   ├── bamei_seisei.py
-│   │   ├── data_bamei_seisei.py
-│   │   ├── kra_horse_register.py
-│   │   └── syussou_sakusei.py
 │   ├── tests.py
 │   └── views.py
-└── structure.txt
+├── bank
+│   ├── __init__.py
+│   ├── __pycache__
+│   │   ├── __init__.cpython-312.pyc
+│   │   ├── admin.cpython-312.pyc
+│   │   ├── apps.cpython-312.pyc
+│   │   └── models.cpython-312.pyc
+│   ├── admin.py
+│   ├── apps.py
+│   ├── migrations
+│   │   ├── 0001_initial.py
+│   │   ├── __init__.py
+│   │   └── __pycache__
+│   │       ├── 0001_initial.cpython-312.pyc
+│   │       └── __init__.cpython-312.pyc
+│   ├── models.py
+│   ├── tests.py
+│   └── views.py
+├── db.sqlite3
+├── keima3
+│   ├── __init__.py
+│   ├── __pycache__
+│   │   ├── __init__.cpython-312.pyc
+│   │   ├── settings.cpython-312.pyc
+│   │   ├── urls.cpython-312.pyc
+│   │   └── wsgi.cpython-312.pyc
+│   ├── asgi.py
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── manage.py
+└── race
+    ├── __init__.py
+    ├── __pycache__
+    │   ├── __init__.cpython-312.pyc
+    │   ├── admin.cpython-312.pyc
+    │   ├── apps.cpython-312.pyc
+    │   └── models.cpython-312.pyc
+    ├── admin.py
+    ├── apps.py
+    ├── engine
+    │   ├── dumy_.py
+    │   ├── protcol.py
+    │   ├── race_run.py
+    │   ├── saigen_yosoku.py
+    │   └── yosoku.py
+    ├── migrations
+    │   ├── 0001_initial.py
+    │   ├── __init__.py
+    │   └── __pycache__
+    │       ├── 0001_initial.cpython-312.pyc
+    │       ├── 0002_alter_馬_馬主_alter_馬券購入_購入者_alter_レース_開催者_delete_銀行_and_more.cpython-312.pyc
+    │       └── __init__.cpython-312.pyc
+    ├── models.py
+    ├── syussou_junbi
+    │   ├── bamei_seisei.py
+    │   ├── data_bamei_seisei.py
+    │   ├── kra_horse_register.py
+    │   └── syussou_sakusei.py
+    ├── tests.py
+    └── views.py
 
-9 directories, 33 files
+17 directories, 63 files

@@ -1,0 +1,44 @@
+.
+├── db.sqlite3
+├── keima3
+│   ├── __init__.py
+│   ├── __pycache__
+│   │   ├── __init__.cpython-312.pyc
+│   │   ├── settings.cpython-312.pyc
+│   │   └── urls.cpython-312.pyc
+│   ├── asgi.py
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── manage.py
+├── race
+│   ├── __init__.py
+│   ├── __pycache__
+│   │   ├── __init__.cpython-312.pyc
+│   │   ├── admin.cpython-312.pyc
+│   │   ├── apps.cpython-312.pyc
+│   │   └── models.cpython-312.pyc
+│   ├── admin.py
+│   ├── apps.py
+│   ├── engine
+│   │   ├── dumy_.py
+│   │   ├── protcol.py
+│   │   ├── race_run.py
+│   │   ├── saigen_yosoku.py
+│   │   └── yosoku.py
+│   ├── migrations
+│   │   ├── 0001_initial.py
+│   │   ├── __init__.py
+│   │   └── __pycache__
+│   │       └── __init__.cpython-312.pyc
+│   ├── models.py
+│   ├── syussou_junbi
+│   │   ├── bamei_seisei.py
+│   │   ├── data_bamei_seisei.py
+│   │   ├── kra_horse_register.py
+│   │   └── syussou_sakusei.py
+│   ├── tests.py
+│   └── views.py
+└── structure.txt
+
+9 directories, 33 files

@@ -9,10 +9,8 @@
 │   ├── admin.py
 │   ├── apps.py
 │   ├── migrations
-│   │   ├── 0001_initial.py
 │   │   ├── __init__.py
 │   │   └── __pycache__
-│   │       ├── 0001_initial.cpython-312.pyc
 │   │       └── __init__.cpython-312.pyc
 │   ├── models.py
 │   ├── tests.py
@@ -27,10 +25,8 @@
 │   ├── admin.py
 │   ├── apps.py
 │   ├── migrations
-│   │   ├── 0001_initial.py
 │   │   ├── __init__.py
 │   │   └── __pycache__
-│   │       ├── 0001_initial.cpython-312.pyc
 │   │       └── __init__.cpython-312.pyc
 │   ├── models.py
 │   ├── tests.py
@@ -68,7 +64,6 @@
     │   ├── __init__.py
     │   └── __pycache__
     │       ├── 0001_initial.cpython-312.pyc
-    │       ├── 0002_alter_馬_馬主_alter_馬券購入_購入者_alter_レース_開催者_delete_銀行_and_more.cpython-312.pyc
     │       └── __init__.cpython-312.pyc
     ├── models.py
     ├── syussou_junbi
@@ -79,4 +74,4 @@
     ├── tests.py
     └── views.py
 
-17 directories, 63 files
+17 directories, 58 files

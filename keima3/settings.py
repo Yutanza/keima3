@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'race',
     'bank',
     'account',
+    'baken',
 ]
 
 MIDDLEWARE = [

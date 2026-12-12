@@ -136,4 +136,4 @@ MAILERS = {
 
 
 
-MODEL_DIR = BASE_DIR.joinpath("race/shisaku_engine/trained_pkl")
+MODEL_DIR = BASE_DIR.joinpath("race/engine/trained_pkl")

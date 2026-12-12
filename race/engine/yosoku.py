@@ -7,7 +7,6 @@ import pandas as pd
 
 from keima3.settings import MODEL_DIR
 
-# プロジェクトルート（keima直下）を探索経路へ追加し、どこから実行してもDjangoを初期化可能にする
 
 
 
@@ -25,7 +24,7 @@ class 予測設定項目規格:
             # "脚質",
             "出走前曲線係数_序盤", "出走前曲線係数_中盤", "出走前曲線係数_終盤",
         ],
-        保存pkl_path=MODEL_DIR.joinpath("期待実力予測モデル.pkl")
+        保存pkl_path=MODEL_DIR.joinpath("kitai_jituryoku_model.pkl")
     ),
     "結果実力": 予測設定項目規格(
         X_予測用列項目=[
@@ -35,19 +34,19 @@ class 予測設定項目規格:
             "逃げ馬頭数", "先行馬割合", "内枠逃げ馬数", "期待実力値",
             "出走前曲線係数_序盤", "出走前曲線係数_中盤", "出走前曲線係数_終盤",
         ],
-        保存pkl_path=MODEL_DIR.joinpath("結果実力予測モデル.pkl")
+        保存pkl_path=MODEL_DIR.joinpath("kekka_jituryoku_model.pkl")
     ),
     "タイム平均": 予測設定項目規格(
         X_予測用列項目=[
             "レース種別", "距離", "天気", "馬場", "周回方向", "コーナー数",
         ],
-        保存pkl_path=MODEL_DIR.joinpath("タイム平均予測モデル.pkl")
+        保存pkl_path=MODEL_DIR.joinpath("time_avg_model.pkl")
     ),
     "タイム標準偏差": 予測設定項目規格(
         X_予測用列項目=[
             "レース種別", "距離", "天気", "馬場", "周回方向", "コーナー数",
         ],
-        保存pkl_path=MODEL_DIR.joinpath("タイム標準偏差予測モデル.pkl")
+        保存pkl_path=MODEL_DIR.joinpath("time_std_model.pkl")
     ),
 }
 

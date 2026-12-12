@@ -1,0 +1,35 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block ページタイトル %}KRA競馬システム{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    {% block 固有CSS %}{% endblock %}
+</head>
+<body>
+
+<nav class="主ナビゲーション">
+    <a href="{% url 'race:list' %}" class="{% if request.resolver_match.app_name == 'race' %}選択中{% endif %}">レース一覧</a>
+    <a href="{% url 'baken:history' %}" class="{% if request.resolver_match.app_name == 'baken' %}選択中{% endif %}">馬券履歴</a>
+    <a href="{% url 'bank:index' %}" class="{% if request.resolver_match.app_name == 'bank' %}選択中{% endif %}">KRA銀行</a>
+    <a href="{% url 'account:mypage' %}" class="{% if request.resolver_match.app_name == 'account' %}選択中{% endif %}">マイページ</a>
+</nav>
+
+<main class="全体領域">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="{% if message.tags == 'error' %}エラー通知欄{% else %}完了通知欄{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% block メイン領域 %}{% endblock %}
+</main>
+
+<script src="{% static 'js/base.js' %}"></script>
+{% block 固有JS %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block ページタイトル %}KRA銀行 - 口座・融資{% endblock %}
+
+{% block メイン領域 %}
+<div class="レース見出し枠" style="background: #fff; padding: 16px; border-radius: 8px; margin-bottom: 16px;">
+    <h1 style="margin: 0 0 8px 0;">KRA銀行（利用者：{{ user_obj.名前 }}）</h1>
+    <div style="display: flex; gap: 24px; font-size: 1.05rem;">
+        <div>保有額：<strong>{{ bank_obj.保有額 }}円</strong></div>
+        <div>借入額：<strong style="color: #dc2626;">{{ bank_obj.借入額 }}円</strong></div>
+    </div>
+</div>
+
+<div class="枠パネル">
+    <h2 class="パネル見出し">借入・返済手続き</h2>
+    <form method="post" action="{% url 'bank:trade' %}" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+        {% csrf_token %}
+        <label for="amount">金額（円）：</label>
+        <input type="number" id="amount" name="amount" value="10000" min="100" step="100" style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; width: 140px;">
+        <button type="submit" name="action" value="borrow" style="padding: 8px 18px; background: #15803d; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
+            借り入れる
+        </button>
+        <button type="submit" name="action" value="repay" style="padding: 8px 18px; background: #0284c7; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
+            返済する
+        </button>
+    </form>
+</div>
+{% endblock %}

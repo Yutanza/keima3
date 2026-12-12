@@ -110,7 +110,7 @@ def レース出走作成(
     
     #レース実行保存を呼び出す
     レースTb.objects.bulk_create(出走_list)
-    レース実行保存(race.レースID)
+    # レース実行保存(race.レースID) ← 発走専用Viewへ移すためコメントアウト
     return race
 
 

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block ページタイトル %}馬券購入履歴 - KRA競馬システム{% endblock %}
+
+{% block 固有CSS %}
+<link rel="stylesheet" href="{% static 'css/baken/entry.css' %}">
+{% endblock %}
+
+{% block メイン領域 %}
+<div class="レース見出し枠">
+    <h1>{{ user_obj.名前 }} の馬券購入履歴</h1>
+</div>
+
+<div class="枠パネル 表パネル">
+    <div class="表スクロール枠">
+        <table class="出走表テーブル">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>レース</th>
+                    <th>券種コード</th>
+                    <th>買い目</th>
+                    <th>購入額</th>
+                    <th>払戻額</th>
+                    <th>精算状態</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tickets %}
+                <tr>
+                    <td class="補助情報列">{{ t.id }}</td>
+                    <td class="馬名列">
+                        {% if t.レース.状態 == "終了" %}
+                            <a href="{% url 'race:result' t.レース.レースID %}">{{ t.レース.レース名 }}</a>
+                        {% else %}
+                            <a href="{% url 'baken:entry' t.レース.レースID %}">{{ t.レース.レース名 }}</a>
+                        {% endif %}
+                    </td>
+                    <td>{{ t.券種 }}</td>
+                    <td><strong>{{ t.買い目|join:" - " }}</strong></td>
+                    <td>{{ t.購入額 }}円</td>
+                    <td class="オッズ列">{{ t.払戻額 }}円</td>
+                    <td>{{ t.精算状態 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">まだ馬券の購入履歴がありません。</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

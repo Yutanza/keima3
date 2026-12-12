@@ -15,8 +15,14 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
+from django.views.generic import RedirectView
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path("", RedirectView.as_view(pattern_name="race:list", permanent=False)),
+    path("admin/", admin.site.urls),
+    path("race/", include("race.urls")),
+    path("baken/", include("baken.urls")),
+    path("bank/", include("bank.urls")),
+    path("account/", include("account.urls")),
 ]

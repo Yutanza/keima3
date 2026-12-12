@@ -27,10 +27,10 @@
 │   ├── admin.py
 │   ├── apps.py
 │   ├── migrations
-│   │   ├── 0001_initial.py
+│   │   ├── 0001_create_baken.py
 │   │   ├── __init__.py
 │   │   └── __pycache__
-│   │       ├── 0001_initial.cpython-312.pyc
+│   │       ├── 0001_create_baken.cpython-312.pyc
 │   │       └── __init__.cpython-312.pyc
 │   ├── models.py
 │   ├── tests.py
@@ -83,11 +83,11 @@
     │   └── yosoku.py
     ├── migrations
     │   ├── 0001_initial.py
-    │   ├── 0002_delete_馬券購入.py
+    │   ├── 0002_delete_baken.py
     │   ├── __init__.py
     │   └── __pycache__
     │       ├── 0001_initial.cpython-312.pyc
-    │       ├── 0002_delete_馬券購入.cpython-312.pyc
+    │       ├── 0002_delete_baken.cpython-312.pyc
     │       └── __init__.cpython-312.pyc
     ├── models.py
     ├── syussou_junbi

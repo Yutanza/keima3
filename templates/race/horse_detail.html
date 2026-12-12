@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block ページタイトル %}{{ horse.馬名 }} - 競走馬詳細{% endblock %}
+
+{% block 固有CSS %}
+<link rel="stylesheet" href="{% static 'css/baken/entry.css' %}">
+<style>
+    .馬プロフィール概要 {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        color: #475569;
+        font-size: 0.92rem;
+    }
+    .能力ゲージ領域 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+    .技能行 {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .技能行:last-child {
+        border-bottom: none;
+    }
+    .技能ラベル {
+        font-weight: bold;
+        color: #334155;
+    }
+    .脚質ゲージ枠 {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 0;
+    }
+    .脚質バー本体 {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        background: #1e293b;
+        padding: 10px 24px;
+        border-radius: 8px;
+    }
+    .脚質マーク {
+        font-size: 1.5rem;
+        font-weight: 900;
+        color: #475569;
+        user-select: none;
+    }
+    .脚質マーク.該当 {
+        color: #ffffff;
+        text-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+    }
+    .脚質両端ラベル {
+        display: flex;
+        justify-content: space-between;
+        width: 190px;
+        font-size: 0.8rem;
+        color: #64748b;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block メイン領域 %}
+<div style="margin-bottom: 12px;">
+    <a href="{% url 'race:list' %}">← レース一覧へ戻る</a>
+</div>
+
+<div class="レース見出し枠">
+    <h1>{{ horse.馬名 }}</h1>
+    <div class="馬プロフィール概要">
+        <span>馬ID：{{ horse.馬_id }}</span>
+        <span>性齢：{{ horse.get_性別_display }}{{ horse.年齢 }}</span>
+        <span>基準馬体重：{{ horse.馬体重|floatformat:0 }}kg</span>
+        <span>所属：{{ horse.get_KRA所属区分_display }}</span>
+        <span>馬主：{{ horse.馬主.名前 }}</span>
+    </div>
+</div>
+
+<div class="能力ゲージ領域">
+    <div class="枠パネル">
+        <h2 class="パネル見出し">基礎能力指標</h2>
+        <div class="技能行">
+            <span class="技能ラベル">スピード</span>
+            <strong>{{ horse.スピード|floatformat:3 }}</strong>
+        </div>
+        <div class="技能行">
+            <span class="技能ラベル">持久力</span>
+            <strong>{{ horse.持久力|floatformat:3 }}</strong>
+        </div>
+        <div class="技能行">
+            <span class="技能ラベル">勝負根性</span>
+            <strong>{{ horse.勝負根性|floatformat:3 }}</strong>
+        </div>
+    </div>
+
+    <div class="枠パネル">
+        <h2 class="パネル見出し">固有脚質傾向（序盤 {{ horse.出走前曲線係数_序盤|floatformat:2 }} / 終盤 {{ horse.出走前曲線係数_終盤|floatformat:2 }}）</h2>
+        <div class="脚質ゲージ枠">
+            <div class="脚質バー本体">
+                {% for idx in style_slots %}
+                <span class="脚質マーク {% if idx == style_pos %}該当{% endif %}"><</span>
+                {% endfor %}
+            </div>
+            <div class="脚質両端ラベル">
+                <span>◀ 逃げ</span>
+                <span>追込 ▶</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="枠パネル 表パネル">
+    <h2 class="パネル見出し" style="padding: 4px 4px 0 4px;">過去出走成績（{{ histories|length }}戦）</h2>
+    <div class="表スクロール枠">
+        <table class="出走表テーブル">
+            <thead>
+                <tr>
+                    <th>レースID</th>
+                    <th>レース名</th>
+                    <th>条件</th>
+                    <th>馬場</th>
+                    <th>枠</th>
+                    <th>馬番</th>
+                    <th>着順</th>
+                    <th>タイム</th>
+                    <th>着差</th>
+                    <th>AIオッズ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in histories %}
+                <tr>
+                    <td class="補助情報列">{{ h.レース.レースID }}</td>
+                    <td class="馬名列">
+                        <a href="{% url 'race:result' h.レース.レースID %}" style="color: #14532d; text-decoration: underline;">
+                            {{ h.レース.レース名 }}
+                        </a>
+                    </td>
+                    <td class="補助情報列">{{ h.レース.get_レース種別_display }} {{ h.レース.距離 }}m</td>
+                    <td class="補助情報列">{{ h.レース.get_馬場_display }}</td>
+                    <td><span class="枠番表示 枠-{{ h.枠 }}">{{ h.枠 }}</span></td>
+                    <td><strong>{{ h.馬番 }}</strong></td>
+                    <td><strong>{{ h.予想着順|default:"-" }}</strong></td>
+                    <td>{{ h.予測タイム|default:"-" }}</td>
+                    <td>{{ h.着差 }}</td>
+                    <td class="オッズ列">{{ h.AIオッズ|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="10">まだ出走履歴がありません。</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

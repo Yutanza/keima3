@@ -1,0 +1,357 @@
+.レース見出し枠 {
+    background: #fff;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.レース見出し枠 h1 {
+    margin: 0 0 6px 0;
+    font-size: 1.35rem;
+}
+
+.レース条件表示 {
+    color: #555;
+    font-size: 0.92rem;
+}
+
+/* 券種タブ */
+.券種タブ群 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.券種タブボタン {
+    padding: 8px 14px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.95rem;
+}
+
+.券種タブボタン.選択中 {
+    background: #15803d;
+    color: #fff;
+    border-color: #15803d;
+}
+
+/* 方式選択バー */
+.方式選択バー {
+    display: flex;
+    align-items: center;
+    background: #f3f2ee;
+    border: 1px solid #d6d3cb;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    overflow: hidden;
+}
+
+.方式選択バー[hidden] {
+    display: none;
+}
+
+.方式見出し {
+    background: #d6d3cb;
+    color: #333;
+    font-weight: bold;
+    padding: 10px 16px;
+    font-size: 0.92rem;
+}
+
+.方式タブボタン {
+    background: transparent;
+    border: none;
+    padding: 10px 18px;
+    font-size: 0.92rem;
+    font-weight: bold;
+    color: #444;
+    cursor: pointer;
+}
+
+.方式タブボタン.選択中 {
+    color: #15803d;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 2px;
+    background: #fff;
+}
+
+/* メイン2列配置 */
+.二列配置領域 {
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.表パネル {
+    padding: 12px;
+}
+
+.操作案内文 {
+    font-size: 0.86rem;
+    color: #475569;
+    margin-bottom: 8px;
+}
+
+.表スクロール枠 {
+    overflow-x: auto;
+}
+
+/* 出走表一体型テーブル */
+.出走表テーブル {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.出走表テーブル th,
+.出走表テーブル td {
+    border: 1px solid #e2e8f0;
+    padding: 6px 5px;
+    text-align: center;
+}
+
+.出走表テーブル thead th {
+    background: #f3f2ee;
+    font-weight: bold;
+    vertical-align: middle;
+}
+
+.出走表テーブル td.馬名列 {
+    text-align: left;
+    font-weight: bold;
+    padding-left: 8px;
+    white-space: nowrap;
+}
+
+.出走表テーブル td.オッズ列 {
+    font-weight: bold;
+    color: #dc2626;
+}
+
+.補助情報列 {
+    font-size: 0.82rem;
+    color: #475569;
+}
+
+/* 選択列のヘッダ内ボタン（全通り・クリア） */
+.選択列見出し {
+    min-width: 58px;
+    padding: 4px !important;
+}
+
+.列タイトル {
+    font-size: 0.85rem;
+    margin-bottom: 4px;
+}
+
+.列一括ボタン群 {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    align-items: center;
+}
+
+.列操作小ボタン {
+    width: 48px;
+    padding: 2px 0;
+    font-size: 0.72rem;
+    background: #fff;
+    border: 1px solid #b8b5ad;
+    border-radius: 3px;
+    cursor: pointer;
+    color: #333;
+}
+
+.列操作小ボタン:hover {
+    background: #e2e8f0;
+}
+
+.列操作小ボタン:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* チェックボックス風マーク枠 */
+.選択セル {
+    cursor: pointer;
+    background: #fafafa;
+}
+
+.選択セル:hover {
+    background: #eff6ff;
+}
+
+.マーク枠 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #e2e8f0;
+    color: #fff;
+    font-weight: bold;
+    font-size: 0.85rem;
+    user-select: none;
+}
+
+.マーク枠.選択済み {
+    background: #16a34a;
+    border-color: #15803d;
+    color: #fff;
+}
+
+.マーク枠.軸選択済み {
+    background: #dc2626;
+    border-color: #b91c1c;
+    color: #fff;
+}
+
+/* 枠番色 */
+.枠番表示 {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    line-height: 24px;
+    border-radius: 4px;
+    font-weight: bold;
+    border: 1px solid #ccc;
+}
+
+.枠-1 { background: #fff; color: #000; }
+.枠-2 { background: #222; color: #fff; }
+.枠-3 { background: #dc2626; color: #fff; }
+.枠-4 { background: #2563eb; color: #fff; }
+.枠-5 { background: #eab308; color: #000; }
+.枠-6 { background: #16a34a; color: #fff; }
+.枠-7 { background: #ea580c; color: #fff; }
+.枠-8 { background: #ec4899; color: #fff; }
+
+/* 右側パネル */
+.選択状況枠 {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 12px;
+    font-size: 0.86rem;
+}
+
+.選択状況行 {
+    margin-bottom: 4px;
+}
+
+.選択状況行:last-child {
+    margin-bottom: 0;
+}
+
+.単価入力行 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.単価入力行 input {
+    width: 100px;
+    padding: 6px 8px;
+    font-size: 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    text-align: right;
+}
+
+.点数小計表示 {
+    margin-bottom: 12px;
+    font-weight: bold;
+    line-height: 1.6;
+}
+
+.追加ボタン {
+    width: 100%;
+    padding: 10px;
+    background: #0284c7;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.追加ボタン:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+.購入予定枠 {
+    margin-top: 16px;
+    border-top: 2px solid #e2e8f0;
+    padding-top: 12px;
+}
+
+.購入予定見出し {
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.未選択案内 {
+    color: #64748b;
+    font-size: 0.86rem;
+}
+
+.購入明細行 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px dashed #cbd5e1;
+    font-size: 0.88rem;
+}
+
+.購入明細内訳 {
+    color: #475569;
+    font-size: 0.8rem;
+}
+
+.削除ボタン {
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 2px 8px;
+    cursor: pointer;
+    font-size: 0.78rem;
+}
+
+.合計金額表示 {
+    text-align: right;
+    font-weight: bold;
+    margin-top: 10px;
+    font-size: 1.05rem;
+}
+
+.確定ボタン {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.確定ボタン:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}

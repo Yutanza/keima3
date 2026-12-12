@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block ページタイトル %}レース一覧・新規開催 - KRA競馬システム{% endblock %}
+
+{% block 固有CSS %}
+<style>
+    .開催グリッド {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 12px 16px;
+        margin-bottom: 16px;
+    }
+    .入力項目 {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 0.9rem;
+    }
+    .入力項目 label {
+        font-weight: bold;
+        color: #334155;
+    }
+    .入力項目 input,
+    .入力項目 select {
+        padding: 6px 8px;
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        font-size: 0.95rem;
+    }
+    .エラー文 {
+        color: #dc2626;
+        font-size: 0.8rem;
+    }
+    .開催実行ボタン {
+        padding: 10px 24px;
+        background: #15803d;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .一覧テーブル {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+    }
+    .一覧テーブル th,
+    .一覧テーブル td {
+        border: 1px solid #e2e8f0;
+        padding: 8px 10px;
+        text-align: center;
+    }
+    .一覧テーブル th {
+        background: #f3f2ee;
+    }
+    .一覧テーブル td.左寄せ {
+        text-align: left;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block メイン領域 %}
+<div class="枠パネル" style="margin-bottom: 20px;">
+    <h2 class="パネル見出し">新規レース開催（出走確定）</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="エラー文">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="開催グリッド">
+            {% for field in form %}
+            <div class="入力項目">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <span class="エラー文">{{ field.errors|striptags }}</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="開催実行ボタン">出走表を確定して馬券購入へ</button>
+    </form>
+</div>
+
+<div class="枠パネル">
+    <h2 class="パネル見出し">開催レース一覧</h2>
+    <table class="一覧テーブル">
+        <thead>
+            <tr>
+                <th>レースID</th>
+                <th>レース名</th>
+                <th>条件</th>
+                <th>天候 / 馬場</th>
+                <th>頭数</th>
+                <th>状態</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in races %}
+            <tr>
+                <td>{{ r.レースID }}</td>
+                <td class="左寄せ">{{ r.レース名 }}</td>
+                <td>{{ r.get_レース種別_display }} {{ r.距離 }}m（{{ r.get_周回方向_display }}）</td>
+                <td>{{ r.get_天気_display }} / {{ r.get_馬場_display }}</td>
+                <td>{{ r.出走数 }}頭</td>
+                <td>{{ r.状態 }}</td>
+                <td>
+                    {% if r.状態 == "終了" %}
+                        <a href="{% url 'race:result' r.レースID %}">結果・オッズを見る</a>
+                    {% else %}
+                        <a href="{% url 'baken:entry' r.レースID %}">馬券購入・発走へ</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7">まだ開催されたレースはありません。上のフォームから作成してください。</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

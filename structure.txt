@@ -97,8 +97,23 @@
 │   │   ├── protcol.py
 │   │   ├── race_run.py
 │   │   ├── saigen_yosoku.py
+│   │   ├── trained_pkl
+│   │   │   ├── kekka_jituryoku_model.pkl
+│   │   │   ├── kitai_jituryoku_model.pkl
+│   │   │   ├── time_avg_model.pkl
+│   │   │   └── time_std_model.pkl
 │   │   └── yosoku.py
 │   ├── forms.py
+│   ├── management
+│   │   ├── __init__.py
+│   │   ├── __pycache__
+│   │   │   └── __init__.cpython-312.pyc
+│   │   └── commands
+│   │       ├── __init__.py
+│   │       ├── __pycache__
+│   │       │   ├── __init__.cpython-312.pyc
+│   │       │   └── prepare_all.cpython-312.pyc
+│   │       └── prepare_all.py
 │   ├── migrations
 │   │   ├── 0001_initial.py
 │   │   ├── 0002_delete_baken.py
@@ -110,6 +125,9 @@
 │   ├── models.py
 │   ├── syussou_junbi
 │   │   ├── __pycache__
+│   │   │   ├── bamei_seisei.cpython-312.pyc
+│   │   │   ├── data_bamei_seisei.cpython-312.pyc
+│   │   │   ├── kra_horse_register.cpython-312.pyc
 │   │   │   └── syussou_sakusei.cpython-312.pyc
 │   │   ├── bamei_seisei.py
 │   │   ├── data_bamei_seisei.py
@@ -144,4 +162,4 @@
         ├── race_list.html
         └── result.html
 
-33 directories, 112 files
+38 directories, 125 files

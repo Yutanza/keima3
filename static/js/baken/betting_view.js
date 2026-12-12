@@ -34,7 +34,7 @@ export class 馬券購入画面描画 {
     bind_操作イベント() {
         this.要素_dict.券種タブ領域.addEventListener("click", (e) => {
             if (!e.target.classList.contains("券種タブボタン")) return;
-            this.検討状態.券種変更(e.target.dataset.code);
+            this.検討状態.券種変更(Number(e.target.dataset.code));
         });
 
         this.要素_dict.方式選択バー.addEventListener("click", (e) => {
@@ -94,7 +94,7 @@ export class 馬券購入画面描画 {
         const { 選択中券種, 選択中方式 } = this.検討状態;
 
         document.querySelectorAll(".券種タブボタン").forEach((btn) => {
-            btn.classList.toggle("選択中", btn.dataset.code === 選択中券種.券種コード);
+            btn.classList.toggle("選択中", Number(btn.dataset.code) === 選択中券種.券種コード);
         });
 
         this.要素_dict.方式選択バー.hidden = !選択中券種.方式選択対象;

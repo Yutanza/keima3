@@ -38,7 +38,7 @@ export class 買い目検討状態 {
     }
 
     券種変更(券種コード) {
-        const 対象券種 = this.券種定義_list.find((券) => 券.券種コード === 券種コード);
+        const 対象券種 = this.券種定義_list.find((券) => 券.券種コード === Number(券種コード));
         if (!対象券種) return;
 
         this.選択中券種 = 対象券種;

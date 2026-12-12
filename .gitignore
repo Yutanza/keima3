@@ -1,4 +1,4 @@
 txt/
-db.sqlite
+db.sqlite3
 structure.txt
 pre-commit

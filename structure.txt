@@ -62,7 +62,6 @@
 │   ├── tests.py
 │   ├── urls.py
 │   └── views.py
-├── db.sqlite3
 ├── keima3
 │   ├── __init__.py
 │   ├── __pycache__
@@ -162,4 +161,4 @@
         ├── race_list.html
         └── result.html
 
-38 directories, 125 files
+38 directories, 124 files

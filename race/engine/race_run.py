@@ -1,18 +1,4 @@
-import os
-import sys
-from pathlib import Path
-
-BASE_DIR = Path(__file__).resolve().parents[2]
-if str(BASE_DIR) not in sys.path:
-    sys.path.insert(0, str(BASE_DIR))
-
-if __name__ == "__main__" and not os.environ.get("DJANGO_SETTINGS_MODULE"):
-    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "keima3.settings")
-    import django
-
-    django.setup()
-
-
+from django.db import transaction
 from race.models import レース, レースTb
 from race.engine.protcol import レース入力規格, 技能値入力規格
 from race.engine.saigen_yosoku import (
@@ -23,14 +9,7 @@ from race.engine.saigen_yosoku import (
 )
 
 
-def レース実行保存(レース_id_str: str) -> None:
-    # ① Modelから対象レースの出走明細を馬・レース情報ごと一括取得
-    race = レース.objects.get(レースID=レース_id_str)
-    出走_list = list(
-        レースTb.objects.filter(レース=race)
-        .select_related("馬")
-        .order_by("馬番")
-    )
+def build_予測入力規格(race: レース, 出走_list: list[レースTb]) -> tuple[レース入力規格, 技能値入力規格]:
     race_id_int = int(race.レースID)
     n = len(出走_list)
 
@@ -60,13 +39,46 @@ def レース実行保存(レース_id_str: str) -> None:
         出走前曲線係数_中盤=[e.馬.出走前曲線係数_中盤 for e in 出走_list],
         出走前曲線係数_終盤=[e.馬.出走前曲線係数_終盤 for e in 出走_list],
     )
+    return レース_spec, 技能値_spec
 
-    # ② 完成済みの再現予測エンジンに通す
+
+@transaction.atomic
+def レース事前予測保存(レース_id_str: str) -> None:
+    """発走前にAIオッズを算出し、既存の AIオッズ 列へ保存する"""
+    race = レース.objects.get(レースID=レース_id_str)
+    出走_list = list(
+        レースTb.objects.filter(レース=race)
+        .select_related("馬")
+        .order_by("馬番")
+    )
+
+    レース_spec, 技能値_spec = build_予測入力規格(race, 出走_list)
     第1段階_spec = merge_馬技能値(レース_spec, 技能値_spec)
     基本_spec, 区間_spec = レース予測器().予測実行(第1段階_spec)
     結果_spec = レース再現器(レース再現設定()).レース再現実行(基本_spec, 区間_spec)
 
-    # ③ 着順ソートされた出力を馬番で引き当ててModelへ一括保存
+    entry_by_馬番 = {e.馬番: e for e in 出走_list}
+    for i, 馬番 in enumerate(結果_spec.馬番):
+        entry_by_馬番[馬番].AIオッズ = 結果_spec.AIオッズ[i]
+
+    レースTb.objects.bulk_update(出走_list, ["AIオッズ"])
+
+
+@transaction.atomic
+def レース結果確定保存(レース_id_str: str) -> None:
+    """発走後に着順・タイムを確定し、レースを終了にする"""
+    race = レース.objects.get(レースID=レース_id_str)
+    出走_list = list(
+        レースTb.objects.filter(レース=race)
+        .select_related("馬")
+        .order_by("馬番")
+    )
+
+    レース_spec, 技能値_spec = build_予測入力規格(race, 出走_list)
+    第1段階_spec = merge_馬技能値(レース_spec, 技能値_spec)
+    基本_spec, 区間_spec = レース予測器().予測実行(第1段階_spec)
+    結果_spec = レース再現器(レース再現設定()).レース再現実行(基本_spec, 区間_spec)
+
     entry_by_umaban = {e.馬番: e for e in 出走_list}
     for i, umaban in enumerate(結果_spec.馬番):
         target = entry_by_umaban[umaban]
@@ -83,7 +95,7 @@ def レース実行保存(レース_id_str: str) -> None:
     race.状態 = レース.状態選択肢.終了
     race.save(update_fields=["状態"])
 
-if __name__ == "__main__":
-    race_id_list=["2026120701001","2026120701002","2026120701003"]
-    for race_id in race_id_list:
-        レース実行保存(race_id)
+
+def レース実行保存(レース_id_str: str) -> None:
+    レース事前予測保存(レース_id_str)
+    レース結果確定保存(レース_id_str)

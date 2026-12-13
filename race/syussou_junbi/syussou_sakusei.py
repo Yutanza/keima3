@@ -15,6 +15,7 @@ if __name__ == "__main__" and not os.environ.get("DJANGO_SETTINGS_MODULE"):
 
 from race.models import 登録者, レース, レースTb, 馬
 from race.engine.race_run import レース実行保存
+from race.engine.race_run import レース事前予測保存, レース実行保存
 
 
 def _calc_枠番_list(n: int) -> list[int]:
@@ -110,7 +111,8 @@ def レース出走作成(
     
     #レース実行保存を呼び出す
     レースTb.objects.bulk_create(出走_list)
-    # レース実行保存(race.レースID) ← 発走専用Viewへ移すためコメントアウト
+    レース事前予測保存(race.レースID)
+    race.refresh_from_db()
     return race
 
 

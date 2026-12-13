@@ -73,6 +73,8 @@ class レース(models.Model):
     class 状態選択肢(models.TextChoices):
         出走募集中 = "出走募集中", "出走募集中"
         確定 = "確定", "確定"
+        投票受付中 = "投票受付中", "投票受付中"
+        買支済 = "買支済", "買支済"
         終了 = "終了", "終了"
 
     class レース種別選択肢(models.IntegerChoices):
@@ -157,6 +159,7 @@ class レースTb(models.Model):
     予測タイム = models.FloatField(null=True, blank=True)
     着差 = models.CharField(max_length=20, blank=True, default="")
     AIオッズ = models.FloatField(null=True, blank=True)
+    単勝オッズ = models.FloatField(null=True, blank=True)#←購入締切時に、一度だけ反映処理を行う
     # 獲得賞金 = models.IntegerField(default=0)
 
     class Meta:

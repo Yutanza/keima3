@@ -1,12 +1,15 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
-from baken.views import settle_race_baken
 from race.engine.race_run import レース実行保存
 from race.engine.saigen_yosoku import レース統計計算機
 from race.forms import レース開催Form
 from race.models import レース, レースTb, 馬
 from race.syussou_junbi.syussou_sakusei import レース出走作成
+
+from baken.engine.kaisasae import 買支実行
+from baken.engine.seisan import settle_race_baken
+from race.engine.race_run import レース結果確定保存
 
 
 def race_list_create(request):
@@ -31,14 +34,22 @@ def race_list_create(request):
     )
 
 
+
+# （他 import は既存のまま）
+
+
 def race_run(request, race_id: str):
-    """確定済みレースの発走（予測再現実行）と馬券精算"""
+    """確定済みレースの発走（買支・結果確定・馬券精算）"""
     if request.method == "POST":
-        レース実行保存(race_id)
+        race_obj = get_object_or_404(レース, レースID=race_id)
+        if race_obj.状態 in (レース.状態選択肢.投票受付中, レース.状態選択肢.確定):
+            買支実行(race_id)
+            race_obj.状態 = レース.状態選択肢.買支済
+            race_obj.save(update_fields=["状態"])
+        レース結果確定保存(race_id)
         settle_race_baken(race_id)
         messages.success(request, "レースが終了し、着順と払戻が確定しました。")
     return redirect("race:result", race_id=race_id)
-
 
 def race_result(request, race_id: str):
     """終了済みレースの着順・通過順・オッズ表示"""

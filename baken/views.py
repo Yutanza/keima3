@@ -1,11 +1,12 @@
 import json
-import re
 from django.contrib import messages
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
 from account.views import get_current_torokusha
-from baken.models import 馬券購入
+from baken.engine.kaime import save_馬券買目
+from baken.engine.protcol import 馬券購入規格
+from baken.models import 馬券購入履歴
 from bank.models import 銀行
 from race.models import レース, レースTb
 
@@ -21,11 +22,6 @@ from race.models import レース, レースTb
 ]
 
 
-def _parse_kaime_str(kaime_str: str) -> list[int]:
-    """'1 → 2 → 3' や '1 - 2' 形式の買い目文字列を馬番の整数配列へ変換する"""
-    return [int(num) for num in re.findall(r"\d+", kaime_str)]
-
-
 @transaction.atomic
 def baken_entry(request, race_id: str):
     """馬券購入画面の表示およびカート確定保存"""
@@ -37,33 +33,33 @@ def baken_entry(request, race_id: str):
         if race_obj.状態 not in (レース.状態選択肢.投票受付中, レース.状態選択肢.確定):
             messages.error(request, "このレースはすでに馬券の発売を締め切っています。")
             return redirect("baken:entry", race_id=race_id)
-        
+
         cart_list = json.loads(request.POST.get("cart_data", "[]"))
-        合計購入額_int = sum(int(item["小計"]) for item in cart_list)
+        総点数_int = 0
+        合計購入額_int = 0
+
+        for item in cart_list:
+            履歴_obj = save_馬券買目(
+                馬券購入規格(
+                    購入者_id=利用者_obj.id,
+                    レースID=race_id,
+                    券種=int(item["券種コード"]),
+                    方式=str(item["方式コード"]),
+                    選択番号=[[int(n) for n in col] for col in item["選択番号"]],
+                    単価=int(item["単価"]),
+                )
+            )
+            総点数_int += 履歴_obj.点数
+            合計購入額_int += 履歴_obj.合計購入額
 
         if 合計購入額_int > 口座_obj.保有額:
+            transaction.set_rollback(True)
             messages.error(request, "口座の保有額が不足しています。")
             return redirect("baken:entry", race_id=race_id)
 
-        新規馬券_list: list[馬券購入] = []
-        for item in cart_list:
-            券種_int = int(item["券種コード"])
-            単価_int = int(item["単価"])
-            for kaime_str in item["買い目_list"]:
-                新規馬券_list.append(
-                    馬券購入(
-                        購入者=利用者_obj,
-                        レース=race_obj,
-                        券種=券種_int,
-                        買い目=_parse_kaime_str(kaime_str),
-                        購入額=単価_int,
-                    )
-                )
-
-        馬券購入.objects.bulk_create(新規馬券_list)
         口座_obj.保有額 -= 合計購入額_int
         口座_obj.save(update_fields=["保有額"])
-        messages.success(request, f"{len(新規馬券_list)}点（合計 {合計購入額_int:,}円）の馬券を購入しました。")
+        messages.success(request, f"{総点数_int}点（合計 {合計購入額_int:,}円）の馬券を購入しました。")
         return redirect("baken:entry", race_id=race_id)
 
     entries = list(
@@ -90,10 +86,10 @@ def baken_entry(request, race_id: str):
 
 
 def baken_history(request):
-    """現在の利用者の馬券購入・精算履歴一覧"""
+    """現在の利用者の馬券購入履歴一覧（親テーブル単位）"""
     利用者_obj = get_current_torokusha(request)
-    tickets = (
-        馬券購入.objects.filter(購入者=利用者_obj)
+    histories = (
+        馬券購入履歴.objects.filter(購入者=利用者_obj)
         .select_related("レース")
         .order_by("-id")
     )
@@ -102,8 +98,6 @@ def baken_history(request):
         "baken/history.html",
         {
             "user_obj": 利用者_obj,
-            "tickets": tickets,
+            "histories": histories,
         },
     )
-
-

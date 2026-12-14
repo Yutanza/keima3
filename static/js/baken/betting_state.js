@@ -1,4 +1,4 @@
-import { 方式規則_dict, calc_買い目組み合わせ } from "./betting_rules.js";
+import { 方式規則_dict, calc_買い目点数 } from "./betting_rules.js";
 
 /**
  * 現在の買い目検討状態を唯一の真実として保持する実体器
@@ -128,14 +128,12 @@ export class 買い目検討状態 {
     }
 
     get_現在集計() {
-        const 組み合わせ_list = calc_買い目組み合わせ(
+        const 点数 = calc_買い目点数(
             this.選択中券種,
             this.選択中方式,
             this.列別選択_list
         );
-        const 点数 = 組み合わせ_list.length;
         return {
-            組み合わせ_list,
             点数,
             単価: this.単価,
             小計: 点数 * this.単価,
@@ -143,21 +141,21 @@ export class 買い目検討状態 {
     }
 
     create_明細データ() {
-        const { 組み合わせ_list, 点数, 単価, 小計 } = this.get_現在集計();
+        const { 点数, 単価, 小計 } = this.get_現在集計();
         if (点数 === 0) return null;
 
-        const 買い目表示 =
-            点数 > 6
-                ? `${組み合わせ_list.slice(0, 6).join(", ")} ...他${点数 - 6}点`
-                : 組み合わせ_list.join(", ");
+        const 単位 = this.選択中券種.枠連対象 ? "枠" : "";
+        const 選択表示 = this.列別選択_list
+            .map((col) => col.map((n) => `${n}${単位}`).join(", "))
+            .join(" / ");
 
         return {
             券種コード: this.選択中券種.券種コード,
             券種名: this.選択中券種.券種名,
             方式コード: this.選択中方式,
             方式名: 方式規則_dict[this.選択中方式].名称,
-            買い目_list: 組み合わせ_list,
-            買い目表示,
+            選択番号: this.列別選択_list.map((col) => [...col]),
+            選択表示,
             点数,
             単価,
             小計,

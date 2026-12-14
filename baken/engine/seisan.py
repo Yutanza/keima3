@@ -1,7 +1,7 @@
 import itertools
 from django.db import transaction
 
-from baken.models import 馬券購入
+from baken.models import 馬券購入, 馬券購入履歴
 from bank.models import 銀行
 from race.models import レース, レースTb
 from race.engine.saigen_yosoku import レース再現設定
@@ -55,7 +55,7 @@ def calc_券種確定オッズ(
 
 @transaction.atomic
 def 払戻確定(レース_id_str: str) -> None:
-    """全8券種の確定オッズを票計集計から算出し、払戻精算を行う"""
+    """全8券種の確定オッズを票計集計から算出し、親子テーブルと口座へ払戻精算を行う"""
     race_obj = レース.objects.get(レースID=レース_id_str)
     着順確定_list = list(
         レースTb.objects.filter(レース=race_obj).order_by("予想着順", "馬番")
@@ -82,20 +82,40 @@ def 払戻確定(レース_id_str: str) -> None:
         for 券種_int, 的中買い目_list in 的中買い目_dict.items()
     }
 
-    # 3. 的中判定と払戻計算
+    # 3. 子（馬券購入）の的中判定と払戻計算
     払戻集計_dict: dict[int, int] = {}
+    履歴別払戻_dict: dict[int, int] = {}
+
     for 馬券_obj in 未確定馬券_list:
         確定オッズ = 確定オッズ_dict.get(馬券_obj.券種, {}).get(tuple(馬券_obj.買い目))
         if 確定オッズ is not None:
             馬券_obj.払戻額 = int(馬券_obj.購入額 * 確定オッズ)
             馬券_obj.精算状態 = 馬券購入.精算状態選択肢.払戻済
             払戻集計_dict[馬券_obj.購入者_id] = 払戻集計_dict.get(馬券_obj.購入者_id, 0) + 馬券_obj.払戻額
+            if 馬券_obj.購入履歴_id is not None:
+                履歴別払戻_dict[馬券_obj.購入履歴_id] = (
+                    履歴別払戻_dict.get(馬券_obj.購入履歴_id, 0) + 馬券_obj.払戻額
+                )
         else:
             馬券_obj.精算状態 = 馬券購入.精算状態選択肢.外れ
 
-    馬券購入.objects.bulk_update(未確定馬券_list, ["払戻額", "精算状態"])
+    馬券購入.objects.bulk_update(未確定馬券_list, ["払戻額", "精算状態"], batch_size=500)
 
-    # 4. 一般利用者の口座へ払戻金を加算（買支アカウント id=9999 は除外）
+    # 4. 親（馬券購入履歴）へ合計払戻額・精算状態を集約反映
+    未確定履歴_list = list(
+        馬券購入履歴.objects.filter(レース=race_obj, 精算状態=馬券購入履歴.精算状態選択肢.未確定)
+    )
+    for 履歴_obj in 未確定履歴_list:
+        履歴_obj.合計払戻額 = 履歴別払戻_dict.get(履歴_obj.id, 0)
+        履歴_obj.精算状態 = (
+            馬券購入履歴.精算状態選択肢.払戻済
+            if 履歴_obj.合計払戻額 > 0
+            else 馬券購入履歴.精算状態選択肢.外れ
+        )
+    if 未確定履歴_list:
+        馬券購入履歴.objects.bulk_update(未確定履歴_list, ["合計払戻額", "精算状態"], batch_size=500)
+
+    # 5. 一般利用者の口座へ払戻金を加算（買支アカウント id=9999 は除外）
     for 登録者_id, 払戻合計 in 払戻集計_dict.items():
         if 登録者_id == 9999:
             continue

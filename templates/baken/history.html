@@ -19,33 +19,37 @@
                 <tr>
                     <th>ID</th>
                     <th>レース</th>
-                    <th>券種コード</th>
-                    <th>買い目</th>
+                    <th>券種</th>
+                    <th>方式</th>
+                    <th>選択内容</th>
+                    <th>点数</th>
                     <th>購入額</th>
                     <th>払戻額</th>
                     <th>精算状態</th>
                 </tr>
             </thead>
             <tbody>
-                {% for t in tickets %}
+                {% for h in histories %}
                 <tr>
-                    <td class="補助情報列">{{ t.id }}</td>
+                    <td class="補助情報列">{{ h.id }}</td>
                     <td class="馬名列">
-                        {% if t.レース.状態 == "終了" %}
-                            <a href="{% url 'race:result' t.レース.レースID %}">{{ t.レース.レース名 }}</a>
+                        {% if h.レース.状態 == "終了" %}
+                            <a href="{% url 'race:result' h.レース.レースID %}">{{ h.レース.レース名 }}</a>
                         {% else %}
-                            <a href="{% url 'baken:entry' t.レース.レースID %}">{{ t.レース.レース名 }}</a>
+                            <a href="{% url 'baken:entry' h.レース.レースID %}">{{ h.レース.レース名 }}</a>
                         {% endif %}
                     </td>
-                    <td>{{ t.券種 }}</td>
-                    <td><strong>{{ t.買い目|join:" - " }}</strong></td>
-                    <td>{{ t.購入額 }}円</td>
-                    <td class="オッズ列">{{ t.払戻額 }}円</td>
-                    <td>{{ t.精算状態 }}</td>
+                    <td><strong>{{ h.券種名 }}</strong></td>
+                    <td class="補助情報列">{{ h.方式名 }}</td>
+                    <td class="馬名列">{{ h.選択内容表示 }}</td>
+                    <td>{{ h.点数 }}点</td>
+                    <td>{{ h.合計購入額 }}円</td>
+                    <td class="オッズ列">{{ h.合計払戻額 }}円</td>
+                    <td>{{ h.精算状態 }}</td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="7">まだ馬券の購入履歴がありません。</td>
+                    <td colspan="9">まだ馬券の購入履歴がありません。</td>
                 </tr>
                 {% endfor %}
             </tbody>

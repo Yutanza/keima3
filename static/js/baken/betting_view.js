@@ -214,7 +214,7 @@ export class 馬券購入画面描画 {
                 (明細, idx) => `
                 <div class="購入明細行">
                     <div>
-                        <strong>[${明細.券種名} / ${明細.方式名}]</strong> ${明細.買い目表示}<br>
+                        <strong>[${明細.券種名} / ${明細.方式名}]</strong> ${明細.選択表示}<br>
                         <span class="購入明細内訳">${明細.点数}点 × ${明細.単価.toLocaleString()}円 ＝ ${明細.小計.toLocaleString()}円</span>
                     </div>
                     <button type="button" class="削除ボタン" data-idx="${idx}">削除</button>

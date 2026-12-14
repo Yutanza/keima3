@@ -54,7 +54,7 @@ def calc_券種確定オッズ(
 
 
 @transaction.atomic
-def settle_race_baken(レース_id_str: str) -> None:
+def 払戻確定(レース_id_str: str) -> None:
     """全8券種の確定オッズを票計集計から算出し、払戻精算を行う"""
     race_obj = レース.objects.get(レースID=レース_id_str)
     着順確定_list = list(

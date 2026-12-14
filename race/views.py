@@ -8,7 +8,7 @@ from race.models import レース, レースTb, 馬
 from race.syussou_junbi.syussou_sakusei import レース出走作成
 
 from baken.engine.kaisasae import 買支実行
-from baken.engine.seisan import settle_race_baken
+from baken.engine.seisan import 払戻確定
 from race.engine.race_run import レース結果確定保存
 
 
@@ -35,7 +35,6 @@ def race_list_create(request):
 
 
 
-# （他 import は既存のまま）
 
 
 def race_run(request, race_id: str):
@@ -47,7 +46,7 @@ def race_run(request, race_id: str):
             race_obj.状態 = レース.状態選択肢.買支済
             race_obj.save(update_fields=["状態"])
         レース結果確定保存(race_id)
-        settle_race_baken(race_id)
+        払戻確定(race_id)
         messages.success(request, "レースが終了し、着順と払戻が確定しました。")
     return redirect("race:result", race_id=race_id)
 

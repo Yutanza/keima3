@@ -21,6 +21,24 @@ from race.models import レース
 }
 
 
+class 券種選択肢(models.IntegerChoices):
+    単勝 = 1, "単勝"
+    複勝 = 2, "複勝"
+    枠連 = 3, "枠連"
+    馬連 = 4, "馬連"
+    ワイド = 5, "ワイド"
+    馬単 = 6, "馬単"
+    三連複 = 7, "3連複"
+    三連単 = 8, "3連単"
+
+
+class 方式選択肢(models.TextChoices):
+    通常 = "single", "通常"
+    フォーメーション = "formation", "通常／フォーメーション"
+    ながし = "nagashi", "ながし"
+    ボックス = "box", "ボックス"
+
+
 class 精算状態選択肢(models.TextChoices):
     未確定 = "未確定", "未確定"
     的中 = "的中", "的中"
@@ -32,6 +50,8 @@ class 馬券購入履歴(models.Model):
     """マークシート単位（1投票操作）の購入履歴を管理する親DB設計器"""
 
     精算状態選択肢 = 精算状態選択肢
+    券種選択肢 = 券種選択肢
+    方式選択肢 = 方式選択肢
 
     購入者 = models.ForeignKey(
         登録者,
@@ -43,8 +63,15 @@ class 馬券購入履歴(models.Model):
         on_delete=models.CASCADE,
         related_name="レース購入履歴一覧",
     )
-    券種 = models.IntegerField()
-    方式 = models.CharField(max_length=20)
+    券種 = models.IntegerField(
+        choices=券種選択肢.choices,
+        default=券種選択肢.単勝,
+    )
+    方式 = models.CharField(
+        max_length=20,
+        choices=方式選択肢.choices,
+        default=方式選択肢.通常,
+    )
     選択内容 = models.JSONField(default=list)
     点数 = models.IntegerField()
     単価 = models.IntegerField()
@@ -75,7 +102,7 @@ class 馬券購入履歴(models.Model):
 
     @property
     def 選択内容表示(self) -> str:
-        単位 = "枠" if self.券種 == 3 else ""
+        単位 = "枠" if self.券種 == 券種選択肢.枠連 else ""
         return " / ".join(
             ", ".join(f"{n}{単位}" for n in col) for col in self.選択内容
         )
@@ -85,6 +112,8 @@ class 馬券購入(models.Model):
     """オッズ計算・精算エンジンが扱う最小買い目単位の子DB設計器"""
 
     精算状態選択肢 = 精算状態選択肢
+    券種選択肢 = 券種選択肢
+    方式選択肢 = 方式選択肢
 
     購入履歴 = models.ForeignKey(
         馬券購入履歴,
@@ -103,7 +132,10 @@ class 馬券購入(models.Model):
         on_delete=models.CASCADE,
         related_name="関連馬券一覧",
     )
-    券種 = models.IntegerField()
+    券種 = models.IntegerField(
+        choices=券種選択肢.choices,
+        default=券種選択肢.単勝,
+    )
     # 馬番（または枠番）の配列 [int] を格納
     買い目 = models.JSONField(default=list)
     購入額 = models.IntegerField()

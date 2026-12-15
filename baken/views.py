@@ -10,6 +10,11 @@ from baken.models import 馬券購入履歴
 from bank.models import 銀行
 from race.models import レース, レースTb
 
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from baken.engine.kaime import save_馬券買目, 払戻計算
+from baken.engine.protcol import 払戻問合規格, 馬券購入規格
+
 券種定義_LIST = [
     {"券種コード": 1, "券種名": "単勝", "選択数": 1, "着順指定": True, "方式選択対象": False, "枠連対象": False},
     {"券種コード": 2, "券種名": "複勝", "選択数": 1, "着順指定": False, "方式選択対象": False, "枠連対象": False},
@@ -101,3 +106,32 @@ def baken_history(request):
             "histories": histories,
         },
     )
+
+
+
+
+@require_POST
+def baken_odds_preview(request, race_id: str):
+    """買目かご追加時の現在払戻倍率（単点: oo倍 / 複数点: oo~xx倍）を返す"""
+    payload = json.loads(request.body.decode("utf-8"))
+    単価 = max(100, int(payload.get("単価", 100)))
+    問合規格 = 払戻問合規格(
+        レースID=race_id,
+        券種=int(payload["券種コード"]),
+        方式=str(payload["方式コード"]),
+        選択番号=[[int(n) for n in col] for col in payload["選択番号"]],
+        単価=単価,
+    )
+    払戻額_list = 払戻計算(問合規格)
+    if not 払戻額_list:
+        return JsonResponse({"odds_text": "-"})
+
+    倍率_list = [round(p / 単価, 1) for p in 払戻額_list]
+    最小倍率 = min(倍率_list)
+    最大倍率 = max(倍率_list)
+    odds_text = (
+        f"{最小倍率:.1f}倍"
+        if len(倍率_list) == 1 or 最小倍率 == 最大倍率
+        else f"{最小倍率:.1f}~{最大倍率:.1f}倍"
+    )
+    return JsonResponse({"odds_text": odds_text})

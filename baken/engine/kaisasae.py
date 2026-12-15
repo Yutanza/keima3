@@ -2,7 +2,6 @@ from django.db import transaction
 
 from account.models import 登録者
 from baken.engine.kaime import (
-    expand_買い目,
     save_馬券買目,
     券種_単勝,
     券種_複勝,
@@ -49,16 +48,13 @@ def 買支実行(レース_id_str: str) -> None:
         方式 = "single" if 券種 in (券種_単勝, 券種_複勝) else "box"
         選択番号 = [上位枠番_list] if 券種 == 券種_枠連 else [上位馬番_list]
 
-        点数 = len(expand_買い目(券種, 方式, 選択番号))
-        単価 = (購入総額 // 点数 // 100) * 100
-
-        save_馬券買目(
-            馬券購入規格(
-                購入者_id=買支登録者.id,
-                レースID=レース_id_str,
-                券種=券種,
-                方式=方式,
-                選択番号=選択番号,
-                単価=単価,
-            )
+        規格 = 馬券購入規格(
+            購入者_id=買支登録者.id,
+            レースID=レース_id_str,
+            券種=券種,
+            方式=方式,
+            選択番号=選択番号,
         )
+        点数 = len(規格.原子馬券買目_list())
+        規格.単価 = (購入総額 // 点数 // 100) * 100
+        save_馬券買目(規格)

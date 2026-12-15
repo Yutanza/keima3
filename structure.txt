@@ -33,17 +33,21 @@
 │   ├── apps.py
 │   ├── engine
 │   │   ├── __pycache__
+│   │   │   ├── kaime.cpython-312.pyc
 │   │   │   ├── kaisasae.cpython-312.pyc
 │   │   │   ├── protcol.cpython-312.pyc
 │   │   │   └── seisan.cpython-312.pyc
+│   │   ├── kaime.py
 │   │   ├── kaisasae.py
 │   │   ├── protcol.py
 │   │   └── seisan.py
 │   ├── migrations
 │   │   ├── 0001_create_baken.py
+│   │   ├── 0002_create_baken_rireki.py
 │   │   ├── __init__.py
 │   │   └── __pycache__
 │   │       ├── 0001_create_baken.cpython-312.pyc
+│   │       ├── 0002_create_baken_rireki.cpython-312.pyc
 │   │       └── __init__.cpython-312.pyc
 │   ├── models.py
 │   ├── tests.py
@@ -171,4 +175,4 @@
         ├── race_list.html
         └── result.html
 
-40 directories, 132 files
+40 directories, 136 files

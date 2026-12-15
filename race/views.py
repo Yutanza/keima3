@@ -1,15 +1,15 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
-from race.engine.race_run import レース実行保存
+from baken.engine.kaime import 払戻計算
+from baken.engine.kaisasae import 買支実行
+from baken.engine.seisan import build_的中問合規格_list, 払戻確定
+from baken.models import 馬券購入履歴, 券種名_dict
+from race.engine.race_run import レース結果確定保存
 from race.engine.saigen_yosoku import レース統計計算機
 from race.forms import レース開催Form
 from race.models import レース, レースTb, 馬
 from race.syussou_junbi.syussou_sakusei import レース出走作成
-
-from baken.engine.kaisasae import 買支実行
-from baken.engine.seisan import 払戻確定
-from race.engine.race_run import レース結果確定保存
 
 
 def race_list_create(request):
@@ -34,36 +34,55 @@ def race_list_create(request):
     )
 
 
-
-
-
 def race_run(request, race_id: str):
-    """確定済みレースの発走（買支・結果確定・馬券精算）"""
+    """確定済みレースの発走（未買支なら買支・結果確定・馬券精算）"""
     if request.method == "POST":
         race_obj = get_object_or_404(レース, レースID=race_id)
-        if race_obj.状態 in (レース.状態選択肢.投票受付中, レース.状態選択肢.確定):
+        if not 馬券購入履歴.objects.filter(レース=race_obj, 購入者_id=9999).exists():
             買支実行(race_id)
-            race_obj.状態 = レース.状態選択肢.買支済
-            race_obj.save(update_fields=["状態"])
         レース結果確定保存(race_id)
         払戻確定(race_id)
         messages.success(request, "レースが終了し、着順と払戻が確定しました。")
     return redirect("race:result", race_id=race_id)
 
+
 def race_result(request, race_id: str):
-    """終了済みレースの着順・通過順・オッズ表示"""
+    """終了済みレースの着順・通過順・オッズ・払戻結果表示"""
     race_obj = get_object_or_404(レース, レースID=race_id)
-    entries = (
+    entries = list(
         レースTb.objects.filter(レース=race_obj)
         .select_related("馬")
         .order_by("予想着順", "馬番")
     )
+
+    payout_rows = []
+    if race_obj.状態 == レース.状態選択肢.終了 and len(entries) >= 3:
+        for 問合規格 in build_的中問合規格_list(race_id, entries):
+            買い目_list = 問合規格.原子馬券買目_list()
+            払戻額_list = 払戻計算(問合規格)
+            区切り = " → " if 問合規格.券種 in (1, 6, 8) else " - "
+            結果明細_list = [
+                {
+                    "買い目表示": 区切り.join(str(n) for n in 買い目),
+                    "払戻額": 払戻額,
+                    "オッズ": round(払戻額 / 100, 1),
+                }
+                for 買い目, 払戻額 in zip(買い目_list, 払戻額_list)
+            ]
+            payout_rows.append(
+                {
+                    "券種名": 券種名_dict[問合規格.券種],
+                    "明細一覧": 結果明細_list,
+                }
+            )
+
     return render(
         request,
         "race/result.html",
         {
             "race": race_obj,
             "entries": entries,
+            "payout_rows": payout_rows,
         },
     )
 

@@ -64,9 +64,34 @@ export class 馬券購入画面描画 {
             this.検討状態.単価更新(e.target.value);
         });
 
-        this.要素_dict.買い目追加ボタン.addEventListener("click", () => {
+        this.要素_dict.買い目追加ボタン.addEventListener("click", async () => {
             const 明細 = this.検討状態.create_明細データ();
             if (!明細) return;
+
+            const oddsUrl = this.要素_dict.購入予定一覧領域.dataset.oddsUrl;
+            const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]")?.value ?? "";
+            try {
+                const res = await fetch(oddsUrl, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken,
+                    },
+                    body: JSON.stringify({
+                        券種コード: 明細.券種コード,
+                        方式コード: 明細.方式コード,
+                        選択番号: 明細.選択番号,
+                        単価: 明細.単価,
+                    }),
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    明細.オッズ表示 = data.odds_text ?? "-";
+                }
+            } catch {
+                明細.オッズ表示 = "-";
+            }
+
             this.予定買い目.追加(明細);
             this.検討状態.選択初期化();
         });
@@ -215,7 +240,7 @@ export class 馬券購入画面描画 {
                 <div class="購入明細行">
                     <div>
                         <strong>[${明細.券種名} / ${明細.方式名}]</strong> ${明細.選択表示}<br>
-                        <span class="購入明細内訳">${明細.点数}点 × ${明細.単価.toLocaleString()}円 ＝ ${明細.小計.toLocaleString()}円</span>
+                        <span class="購入明細内訳">${明細.点数}点 × ${明細.単価.toLocaleString()}円 ＝ ${明細.小計.toLocaleString()}円 ／ 想定倍率：<strong>${明細.オッズ表示 ?? "-"}</strong></span>
                     </div>
                     <button type="button" class="削除ボタン" data-idx="${idx}">削除</button>
                 </div>

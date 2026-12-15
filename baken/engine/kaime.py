@@ -1,73 +1,25 @@
-import itertools
 from django.db import transaction
 
-from baken.engine.protcol import 馬券購入規格
+from baken.engine.protcol import 払戻問合規格, 馬券購入規格
 from baken.models import 馬券購入, 馬券購入履歴
+from race.engine.saigen_yosoku import レース再現設定
 from race.models import レース
 
-券種_単勝 = 1
-券種_複勝 = 2
-券種_枠連 = 3
-券種_馬連 = 4
-券種_ワイド = 5
-券種_馬単 = 6
-券種_3連複 = 7
-券種_3連単 = 8
-
-# 券種コード: (選択頭数, 着順指定の有無)
-券種ルール_dict: dict[int, tuple[int, bool]] = {
-    券種_単勝: (1, True),
-    券種_複勝: (1, False),
-    券種_枠連: (2, False),
-    券種_馬連: (2, False),
-    券種_ワイド: (2, False),
-    券種_馬単: (2, True),
-    券種_3連複: (3, False),
-    券種_3連単: (3, True),
-}
-
-
-def expand_買い目(券種: int, 方式: str, 選択番号: list[list[int]]) -> list[list[int]]:
-    """券種・方式・選択番号から重複のない原子買い目（馬番/枠番配列のリスト）を展開する"""
-    選択数, 着順指定 = 券種ルール_dict[券種]
-
-    if 方式 == "single":
-        return [[n] for n in sorted(set(選択番号[0]))]
-
-    if 方式 == "box":
-        対象_list = 選択番号[0]
-        組合せ_iter = (
-            itertools.permutations(range(len(対象_list)), 選択数)
-            if 着順指定
-            else itertools.combinations(range(len(対象_list)), 選択数)
-        )
-        正規化_set = {
-            tuple(対象_list[i] for i in idxs)
-            if 着順指定
-            else tuple(sorted(対象_list[i] for i in idxs))
-            for idxs in 組合せ_iter
-        }
-        return [list(c) for c in sorted(正規化_set)]
-
-    # formation / nagashi を共通の列直積へ正規化
-    対象列_list = (
-        [選択番号[0]] + [選択番号[1]] * (選択数 - 1)
-        if 方式 == "nagashi"
-        else 選択番号
-    )
-    正規化_set = {
-        組合せ if 着順指定 else tuple(sorted(組合せ))
-        for 組合せ in itertools.product(*対象列_list)
-        if len(set(組合せ)) == 選択数
-    }
-    return [list(c) for c in sorted(正規化_set)]
+券種_単勝 = 馬券購入履歴.券種選択肢.単勝
+券種_複勝 = 馬券購入履歴.券種選択肢.複勝
+券種_枠連 = 馬券購入履歴.券種選択肢.枠連
+券種_馬連 = 馬券購入履歴.券種選択肢.馬連
+券種_ワイド = 馬券購入履歴.券種選択肢.ワイド
+券種_馬単 = 馬券購入履歴.券種選択肢.馬単
+券種_3連複 = 馬券購入履歴.券種選択肢.三連複
+券種_3連単 = 馬券購入履歴.券種選択肢.三連単
 
 
 @transaction.atomic
 def save_馬券買目(spec: 馬券購入規格) -> 馬券購入履歴:
     """馬券購入規格を受け取り、買い目展開して親(馬券購入履歴)と子(馬券購入)へ保存する"""
     race_obj = レース.objects.get(レースID=spec.レースID)
-    買い目_list = expand_買い目(spec.券種, spec.方式, spec.選択番号)
+    買い目_list = spec.原子馬券買目_list()
     点数 = len(買い目_list)
     合計購入額 = 点数 * spec.単価
 
@@ -96,3 +48,55 @@ def save_馬券買目(spec: 馬券購入規格) -> 馬券購入履歴:
     馬券購入.objects.bulk_create(原子馬券_list, batch_size=500)
 
     return 履歴_obj
+
+
+def 払戻計算(spec: 払戻問合規格) -> list[int]:
+    """払戻問合規格を受け取り、原子馬券買目_listの配列順に現在の払戻額（int）を返す"""
+    原子買目_list = spec.原子馬券買目_list()
+    if not 原子買目_list:
+        return []
+
+    race_obj = レース.objects.get(レースID=spec.レースID)
+    投票明細_qs = 馬券購入.objects.filter(レース=race_obj, 券種=spec.券種).values_list(
+        "買い目", "購入額"
+    )
+
+    買い目別購入額_dict: dict[tuple[int, ...], int] = {}
+    総票計 = 0
+    for 買い目, 購入額 in 投票明細_qs:
+        key = tuple(買い目)
+        買い目別購入額_dict[key] = 買い目別購入額_dict.get(key, 0) + 購入額
+        総票計 += 購入額
+
+    控除率掛け目 = レース再現設定().控除率掛け目
+
+    # 単一的中券種（単勝・枠連・馬連・馬単・3連複・3連単）
+    if spec.券種 not in (券種_複勝, 券種_ワイド):
+        結果_list: list[int] = []
+        for 買い目 in 原子買目_list:
+            的中購入額 = max(買い目別購入額_dict.get(tuple(買い目), 0), 100)
+            オッズ = max(1.1, round((総票計 * 控除率掛け目) / 的中購入額, 1))
+            結果_list.append(int(round(spec.単価 * オッズ)))
+        return 結果_list
+
+    # 複数的中券種（複勝・ワイド）：発走後は確定した的中買い目群から配分、発走前は想定的中数で概算
+    if race_obj.状態 == レース.状態選択肢.終了:
+        的中総購入額 = sum(買い目別購入額_dict.get(tuple(k), 0) for k in 原子買目_list)
+        残余票計 = max(0.0, 総票計 * 控除率掛け目 - 的中総購入額)
+        均等配分原資 = 残余票計 / len(原子買目_list)
+        結果_list = []
+        for 買い目 in 原子買目_list:
+            対象購入額 = max(買い目別購入額_dict.get(tuple(買い目), 0), 100)
+            オッズ = max(1.1, round(1.0 + (均等配分原資 / 対象購入額), 1))
+            結果_list.append(int(round(spec.単価 * オッズ)))
+        return 結果_list
+
+    想定的中数 = 2 if (spec.券種 == 券種_複勝 and race_obj.出走数 <= 7) else 3
+    結果_list = []
+    for 買い目 in 原子買目_list:
+        生購入額 = 買い目別購入額_dict.get(tuple(買い目), 0)
+        残余票計 = max(0.0, 総票計 * 控除率掛け目 - 生購入額 * 想定的中数)
+        均等配分原資 = 残余票計 / 想定的中数
+        オッズ = max(1.1, round(1.0 + (均等配分原資 / max(生購入額, 100)), 1))
+        結果_list.append(int(round(spec.単価 * オッズ)))
+    return 結果_list

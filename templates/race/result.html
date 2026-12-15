@@ -66,4 +66,36 @@
         </table>
     </div>
 </div>
+
+{% if payout_rows %}
+<div class="枠パネル 表パネル" style="margin-top: 16px;">
+    <h2 style="margin: 0 0 10px 0; font-size: 1.1rem;">払戻結果（100円あたり）</h2>
+    <div class="表スクロール枠">
+        <table class="出走表テーブル">
+            <thead>
+                <tr>
+                    <th style="width: 120px;">券種</th>
+                    <th>的中買い目</th>
+                    <th style="width: 160px;">払戻金</th>
+                    <th style="width: 120px;">倍率</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in payout_rows %}
+                    {% for item in row.明細一覧 %}
+                    <tr>
+                        {% if forloop.first %}
+                        <th rowspan="{{ row.明細一覧|length }}" style="background: #f3f2ee;">{{ row.券種名 }}</th>
+                        {% endif %}
+                        <td><strong>{{ item.買い目表示 }}</strong></td>
+                        <td class="オッズ列">{{ item.払戻額 }}円</td>
+                        <td class="補助情報列">{{ item.オッズ }}倍</td>
+                    </tr>
+                    {% endfor %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
 {% endblock %}

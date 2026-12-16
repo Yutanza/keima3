@@ -29,11 +29,12 @@ from race.engine.protcol import (
 )
 
 from race.engine.yosoku import 予測器
+from baken.models import 設定控除率
 
 @dataclass(frozen=True)
 class レース再現設定:
     """各種係数および学習モデルが要求する特徴量列を管理する設定クラス"""
-    控除率掛け目: float = 0.8
+    控除率掛け目: float = 設定控除率
     偏差値下限: float = 1.0
     上位タイム圧縮乗数: float = 0.5
     下位タイム拡大掛け目: float = 1.35

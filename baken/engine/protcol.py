@@ -1,7 +1,6 @@
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field
 import itertools
-from typing import Any, Self
-import pandas as pd
+from typing import Any
 
 from baken.models import 馬券購入履歴 as bk
 
@@ -16,41 +15,6 @@ from baken.models import 馬券購入履歴 as bk
     bk.券種選択肢.三連複: (3, False),
     bk.券種選択肢.三連単: (3, True),
 }
-
-
-class 買支規格:
-    def __init_subclass__(cls, **kwargs: Any) -> None:
-        super().__init_subclass__(**kwargs)
-        for name in cls.__dict__.get("__annotations__", {}).keys():
-            if name not in cls.__dict__.keys():
-                setattr(cls, name, field(default_factory=list))
-        dataclass(cls)
-
-    @classmethod
-    def cols(cls) -> list[str]:
-        return [f.name for f in fields(cls)]
-
-    def to_df(self) -> pd.DataFrame:
-        return pd.DataFrame({f.name: getattr(self, f.name) for f in fields(self)})
-
-    @classmethod
-    def from_df(cls, df: pd.DataFrame) -> Self:
-        return cls(**{col: df[col].tolist() for col in cls.cols()})
-
-
-class 買支入力規格(買支規格):
-    レースID: list[str]
-    馬番: list[int]
-    枠番: list[int]
-    AIオッズ: list[float]
-
-
-class 買支出力規格(買支規格):
-    レースID: list[str]
-    馬番組合せ: list[list[int]]
-    AI購入額: list[int]
-    券種: int = 0
-    全馬券一円購入総額: int = 0
 
 
 @dataclass

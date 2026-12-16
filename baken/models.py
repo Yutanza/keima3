@@ -2,6 +2,8 @@ from django.db import models
 from account.models import 登録者
 from race.models import レース
 
+設定控除率: float = 0.8
+
 券種名_dict: dict[int, str] = {
     1: "単勝",
     2: "複勝",

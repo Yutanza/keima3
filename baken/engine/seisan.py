@@ -48,19 +48,19 @@ def build_的中問合規格_list(
     ]
 
 
-def get_確定払戻マップ(
+def get_確定払戻一覧(
     レース_id_str: str, 着順確定_list: list[レースTb]
 ) -> dict[int, dict[tuple[int, ...], int]]:
     """全8券種の {券種: {的中買い目タプル: 100円あたり払戻額}} を返す"""
-    払戻マップ: dict[int, dict[tuple[int, ...], int]] = {}
+    払戻一覧: dict[int, dict[tuple[int, ...], int]] = {}
     for 問合規格 in build_的中問合規格_list(レース_id_str, 着順確定_list):
         買い目_list = 問合規格.原子馬券買目_list()
         払戻額_list = 払戻計算(問合規格)
-        払戻マップ[問合規格.券種] = {
+        払戻一覧[問合規格.券種] = {
             tuple(買い目): 払戻額
             for 買い目, 払戻額 in zip(買い目_list, 払戻額_list)
         }
-    return 払戻マップ
+    return 払戻一覧
 
 
 @transaction.atomic
@@ -73,7 +73,7 @@ def 払戻確定(レース_id_str: str) -> None:
     if len(着順確定_list) < 3:
         return
 
-    確定払戻マップ = get_確定払戻マップ(レース_id_str, 着順確定_list)
+    確定払戻一覧 = get_確定払戻一覧(レース_id_str, 着順確定_list)
 
     未確定馬券_list = list(
         馬券購入.objects.filter(レース=race_obj, 精算状態=馬券購入.精算状態選択肢.未確定)
@@ -84,7 +84,7 @@ def 払戻確定(レース_id_str: str) -> None:
     履歴別払戻_dict: dict[int, int] = {}
 
     for 馬券_obj in 未確定馬券_list:
-        百円払戻額 = 確定払戻マップ.get(馬券_obj.券種, {}).get(tuple(馬券_obj.買い目))
+        百円払戻額 = 確定払戻一覧.get(馬券_obj.券種, {}).get(tuple(馬券_obj.買い目))
         if 百円払戻額 is not None:
             馬券_obj.払戻額 = (馬券_obj.購入額 * 百円払戻額) // 100
             馬券_obj.精算状態 = 馬券購入.精算状態選択肢.払戻済

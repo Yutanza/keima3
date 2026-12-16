@@ -1,7 +1,9 @@
 from django.db import transaction
 
 from baken.engine.protcol import 払戻問合規格, 馬券購入規格
-from baken.models import 馬券購入, 馬券購入履歴
+from baken.models import 馬券購入
+from baken.models import 馬券購入履歴 
+from baken.models import 設定控除率
 from race.engine.saigen_yosoku import レース再現設定
 from race.models import レース
 
@@ -68,7 +70,7 @@ def 払戻計算(spec: 払戻問合規格) -> list[int]:
         買い目別購入額_dict[key] = 買い目別購入額_dict.get(key, 0) + 購入額
         総票計 += 購入額
 
-    控除率掛け目 = レース再現設定().控除率掛け目
+    控除率掛け目 = 設定控除率
 
     # 単一的中券種（単勝・枠連・馬連・馬単・3連複・3連単）
     if spec.券種 not in (券種_複勝, 券種_ワイド):

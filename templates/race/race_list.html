@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 
-{% block ページタイトル %}レース一覧・新規開催 - KRA競馬システム{% endblock %}
+{% block ページタイトル %}レース一覧・私催予約 - KRA競馬システム{% endblock %}
 
 {% block 固有CSS %}
 <style>
-    .開催グリッド {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        gap: 12px 16px;
-        margin-bottom: 16px;
+    .枠検索バー {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 12px;
     }
     .入力項目 {
         display: flex;
@@ -20,24 +20,25 @@
         font-weight: bold;
         color: #334155;
     }
-    .入力項目 input,
     .入力項目 select {
-        padding: 6px 8px;
+        padding: 6px 10px;
         border: 1px solid #cbd5e1;
         border-radius: 4px;
         font-size: 0.95rem;
     }
     .エラー文 {
         color: #dc2626;
-        font-size: 0.8rem;
+        font-size: 0.85rem;
+        margin-bottom: 8px;
     }
-    .開催実行ボタン {
-        padding: 10px 24px;
+    .枠検索ボタン {
+        margin-left: auto;
+        padding: 8px 20px;
         background: #15803d;
         color: #fff;
         border: none;
         border-radius: 6px;
-        font-size: 1rem;
+        font-size: 0.95rem;
         font-weight: bold;
         cursor: pointer;
     }
@@ -64,27 +65,23 @@
 
 {% block メイン領域 %}
 <div class="枠パネル" style="margin-bottom: 20px;">
-    <h2 class="パネル見出し">新規レース開催（出走確定）</h2>
+    <h2 class="パネル見出し">私催レース枠を検索</h2>
 
-    <form method="post">
-        {% csrf_token %}
-        {% if form.non_field_errors %}
-            <div class="エラー文">{{ form.non_field_errors }}</div>
+    <form method="get">
+        {% if search_form.non_field_errors %}
+            <div class="エラー文">{{ search_form.non_field_errors|striptags }}</div>
         {% endif %}
 
-        <div class="開催グリッド">
-            {% for field in form %}
+        <div class="枠検索バー">
+            {% for field in search_form %}
             <div class="入力項目">
                 <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                 {{ field }}
-                {% if field.errors %}
-                    <span class="エラー文">{{ field.errors|striptags }}</span>
-                {% endif %}
             </div>
             {% endfor %}
-        </div>
 
-        <button type="submit" class="開催実行ボタン">出走表を確定して馬券購入へ</button>
+            <button type="submit" class="枠検索ボタン">レース枠を検索</button>
+        </div>
     </form>
 </div>
 
@@ -121,7 +118,7 @@
             </tr>
             {% empty %}
             <tr>
-                <td colspan="7">まだ開催されたレースはありません。上のフォームから作成してください。</td>
+                <td colspan="7">まだ開催されたレースはありません。上のフォームから予約してください。</td>
             </tr>
             {% endfor %}
         </tbody>

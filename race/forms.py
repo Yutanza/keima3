@@ -1,58 +1,72 @@
-from datetime import datetime
+from datetime import date
 from django import forms
 from race.models import レース
 
 
-def _generate_next_race_id() -> str:
-    """当日日付（8桁）+ 場コード01（2桁）+ 連番（3桁）の13桁IDを生成する"""
-    prefix = f"{datetime.now().strftime('%Y%m%d')}01"
-    latest = (
-        レース.objects.filter(レースID__startswith=prefix)
-        .order_by("-レースID")
-        .first()
+class レース枠検索Form(forms.Form):
+    """開催年・開催月・開催日・競馬場を選ぶ検索バー用フォーム"""
+
+    開催年 = forms.TypedChoiceField(coerce=int, label="開催年")
+    開催月 = forms.TypedChoiceField(
+        choices=[(m, f"{m}月") for m in range(1, 13)],
+        coerce=int,
+        label="開催月",
     )
-    if latest and latest.レースID[-3:].isdigit():
-        next_seq = int(latest.レースID[-3:]) + 1
-    else:
-        next_seq = 1
-    return f"{prefix}{next_seq:03d}"
-
-
-class レース開催Form(forms.ModelForm):
-    コーナー数 = forms.IntegerField(
-        required=False,
-        min_value=0,
-        max_value=8,
-        label="コーナー数（空欄で自動設定）",
+    開催日 = forms.TypedChoiceField(
+        choices=[(d, f"{d}日") for d in range(1, 32)],
+        coerce=int,
+        label="開催日",
     )
-
-    class Meta:
-        model = レース
-        fields = [
-            "レースID",
-            "レース名",
-            "レース種別",
-            "距離",
-            "馬場",
-            "天気",
-            "周回方向",
-            "コーナー数",
-            "出走数",
-        ]
+    競馬場ID = forms.ChoiceField(
+        choices=レース.競馬場選択肢.choices,
+        label="競馬場",
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if not self.is_bound:
-            self.initial.setdefault("レースID", _generate_next_race_id())
-            self.initial.setdefault("レース種別", レース.レース種別選択肢.芝)
-            self.initial.setdefault("距離", 2000)
-            self.initial.setdefault("馬場", レース.馬場選択肢.良)
-            self.initial.setdefault("天気", レース.天気選択肢.晴)
-            self.initial.setdefault("周回方向", レース.周回方向選択肢.右)
-            self.initial.setdefault("出走数", 16)
+        current_year = date.today().year
+        self.fields["開催年"].choices = [
+            (y, f"{y}年") for y in range(current_year, current_year + 3)
+        ]
 
-    def clean_レースID(self) -> str:
-        race_id = self.cleaned_data["レースID"].strip()
-        if not race_id.isdigit() or len(race_id) != 13:
-            raise forms.ValidationError("レースIDは13桁の半角数字で入力してください。")
-        return race_id
+    def clean(self):
+        cleaned = super().clean()
+        year = cleaned.get("開催年")
+        month = cleaned.get("開催月")
+        day = cleaned.get("開催日")
+        if year and month and day:
+            try:
+                date(year, month, day)
+            except ValueError:
+                raise forms.ValidationError("存在しない日付が指定されています。")
+        return cleaned
+
+
+class 私催レース編集Form(forms.Form):
+    """私催作成.編集可索引名（11項目）と一致させた予約フォーム"""
+
+    レース名 = forms.CharField(
+        max_length=100,
+        required=False,
+        label="レース名（空欄で自動命名）",
+    )
+    レース種別 = forms.TypedChoiceField(
+        choices=レース.レース種別選択肢.choices,
+        coerce=int,
+    )
+    距離 = forms.IntegerField(min_value=800, max_value=4000)
+    天気 = forms.TypedChoiceField(
+        choices=レース.天気選択肢.choices,
+        coerce=int,
+    )
+    周回方向 = forms.TypedChoiceField(
+        choices=レース.周回方向選択肢.choices,
+        coerce=int,
+    )
+    出走数 = forms.IntegerField(min_value=2, max_value=18)
+
+    一着賞金 = forms.IntegerField(min_value=レース.設定一着賞金)
+    二着賞金 = forms.IntegerField(min_value=レース.設定二着賞金)
+    三着賞金 = forms.IntegerField(min_value=レース.設定三着賞金)
+    四着賞金 = forms.IntegerField(min_value=レース.設定四着賞金)
+    五着賞金 = forms.IntegerField(min_value=レース.設定五着賞金)

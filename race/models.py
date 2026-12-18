@@ -5,6 +5,7 @@ from django.db import models
 from typing import Any
 
 from account.models import 登録者
+from datetime import datetime
 
 
 
@@ -69,12 +70,17 @@ class 馬(models.Model):
 
 class レース(models.Model):
     """公催・私催レースの開催条件と進行状態を管理するDB設計器"""
+    設定一着賞金=10000
+    設定二着賞金=5000
+    設定三着賞金=3000
+    設定四着賞金=1000
+    設定五着賞金=1000
 
     class 状態選択肢(models.TextChoices):
         出走募集中 = "出走募集中", "出走募集中"
         確定 = "確定", "確定"
         投票受付中 = "投票受付中", "投票受付中"
-        買支済 = "買支済", "買支済"
+        # 買支済 = "買支済", "買支済"   確定の時点で買支済
         終了 = "終了", "終了"
 
     class レース種別選択肢(models.IntegerChoices):
@@ -94,11 +100,17 @@ class レース(models.Model):
         雨 = 3, "雨"
         小雪 = 4, "小雪"
         雪 = 5, "雪"
-
+    
     class 周回方向選択肢(models.IntegerChoices):
         右 = 0, "右"
         左 = 1, "左"
         直線 = 2, "直線"
+
+    class 競馬場選択肢(models.TextChoices):
+        東京 = f"{0}{1}", "東京"
+        大阪 = f"{0}{2}", "大阪"
+        福岡 = f"{0}{3}", "福岡"
+
 
     # 例: 2026101204254 (日付8桁 + 競馬場2桁 + 5分枠3桁) の一意制限で重複開催を防止
     レースID = models.CharField(max_length=13, unique=True)
@@ -110,8 +122,13 @@ class レース(models.Model):
     周回方向 = models.IntegerField(choices=周回方向選択肢.choices)
     コーナー数 = models.IntegerField()
     出走数 = models.IntegerField(help_text="指定された出走枠数")
-    # 開催予定日時 = models.DateTimeField()
-    # 競馬場ID = models.IntegerField()
+    競馬場ID=models.CharField(max_length=2,choices=競馬場選択肢.choices,default=競馬場選択肢.東京)
+    一着賞金=models.IntegerField(default=設定一着賞金)
+    二着賞金=models.IntegerField(default=設定二着賞金)
+    三着賞金=models.IntegerField(default=設定三着賞金)
+    四着賞金=models.IntegerField(default=設定四着賞金)
+    五着賞金=models.IntegerField(default=設定五着賞金)
+    開催予定日時 = models.DateTimeField(default=datetime(2026,1,1))
     # KRA主催レースは ID=0 の登録者（KRA公式）へ紐づける
     開催者 = models.ForeignKey(
         登録者,
@@ -123,7 +140,7 @@ class レース(models.Model):
         choices=状態選択肢.choices,
         default=状態選択肢.出走募集中,
     )
-    # 追加賞金額 = models.IntegerField(default=0)
+
 
     class Meta:
         db_table = "レース"

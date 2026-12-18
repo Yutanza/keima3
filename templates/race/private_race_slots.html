@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block ページタイトル %}レース枠空き状況（{{ target_date|date:"Y年m月d日" }}・{{ track_name }}）{% endblock %}
+
+{% block 固有CSS %}
+<style>
+    .枠表スクロール {
+        overflow-x: auto;
+    }
+    .枠表テーブル {
+        border-collapse: collapse;
+        font-size: 0.78rem;
+        white-space: nowrap;
+    }
+    .枠表テーブル th,
+    .枠表テーブル td {
+        border: 1px solid #e2e8f0;
+        padding: 0;
+        text-align: center;
+        min-width: 48px;
+    }
+    .枠表テーブル thead th,
+    .枠表テーブル tbody th {
+        background: #f3f2ee;
+        padding: 6px 4px;
+        font-weight: bold;
+    }
+    .枠リンク {
+        display: block;
+        padding: 8px 4px;
+        background: #dcfce7;
+        color: #14532d;
+        text-decoration: none;
+        font-weight: bold;
+    }
+    .枠リンク:hover {
+        background: #86efac;
+    }
+    .枠予約済 {
+        display: block;
+        padding: 8px 4px;
+        background: #e2e8f0;
+        color: #64748b;
+        cursor: not-allowed;
+    }
+</style>
+{% endblock %}
+
+{% block メイン領域 %}
+<div style="margin-bottom: 12px;">
+    <a href="{% url 'race:list' %}">← レース一覧へ戻る</a>
+</div>
+
+<div class="枠パネル">
+    <h2 class="パネル見出し">
+        {{ target_date|date:"Y年m月d日" }} ／ {{ track_name }}（全288枠）
+    </h2>
+    <p style="font-size: 0.88rem; color: #475569; margin-top: 0;">
+        緑の空き枠をクリックすると、私催レース作成フォームへ移動します。
+    </p>
+
+    <div class="枠表スクロール">
+        <table class="枠表テーブル">
+            <thead>
+                <tr>
+                    <th>分 \ 時</th>
+                    {% for h in hours %}
+                        <th>{{ h }}時</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in minute_rows %}
+                <tr>
+                    <th>{{ row.minute }}分</th>
+                    {% for cell in row.cells %}
+                    <td>
+                        {% if cell.race %}
+                            <span class="枠予約済" title="{{ cell.label }} {{ cell.race.レース名 }}">済</span>
+                        {% else %}
+                            <a
+                                href="{% url 'race:private_create' year month day cell.slot track_id %}"
+                                class="枠リンク"
+                                title="{{ cell.label }} 空き"
+                            >空</a>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

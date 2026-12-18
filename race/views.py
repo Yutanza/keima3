@@ -1,37 +1,153 @@
+from datetime import date
+
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
+from account.views import get_current_torokusha
 from baken.engine.kaime import 払戻計算
 from baken.engine.kaisasae import 買支実行
 from baken.engine.seisan import build_的中問合規格_list, 払戻確定
 from baken.models import 馬券購入履歴, 券種名_dict
 from race.engine.race_run import レース結果確定保存
 from race.engine.saigen_yosoku import レース統計計算機
-from race.forms import レース開催Form
+from race.forms import レース枠検索Form, 私催レース編集Form
 from race.models import レース, レースTb, 馬
-from race.syussou_junbi.syussou_sakusei import レース出走作成
+from race.syussou_junbi.syussou_sakusei import 私催作成
 
 
 def race_list_create(request):
-    """レース一覧表示および新規開催（出走確定まで）"""
-    if request.method == "POST":
-        form = レース開催Form(request.POST)
-        if form.is_valid():
-            race_obj = レース出走作成(**form.cleaned_data)
-            messages.success(request, f"{race_obj.レース名}の出走表が確定しました。")
-            return redirect("baken:entry", race_id=race_obj.レースID)
+    """レース一覧表示および私催レース枠の検索遷移"""
+    today = date.today()
+    default_data = {
+        "開催年": today.year,
+        "開催月": today.month,
+        "開催日": today.day,
+        "競馬場ID": レース.競馬場選択肢.東京,
+    }
+
+    if "開催年" in request.GET:
+        search_form = レース枠検索Form(request.GET)
+        if search_form.is_valid():
+            d = search_form.cleaned_data
+            return redirect(
+                "race:private_slots",
+                year=d["開催年"],
+                month=d["開催月"],
+                day=d["開催日"],
+                track_id=d["競馬場ID"],
+            )
     else:
-        form = レース開催Form()
+        search_form = レース枠検索Form(initial=default_data)
 
     races = レース.objects.order_by("-レースID")
     return render(
         request,
         "race/race_list.html",
         {
-            "form": form,
+            "search_form": search_form,
             "races": races,
         },
     )
+
+
+def private_race_slots(request, year: int, month: int, day: int, track_id: str):
+    """指定日・指定競馬場の全288枠（横:0〜23時 × 縦:5分刻み12行）を表示"""
+    track = レース.競馬場選択肢(track_id)
+    target_date = date(year, month, day)
+
+    prefix = f"{year:04d}{month:02d}{day:02d}{track.value}"
+    booked_dict = {
+        int(r.レースID[-3:]): r
+        for r in レース.objects.filter(レースID__startswith=prefix)
+    }
+
+    hours = list(range(24))
+    minute_rows = []
+    for minute in range(0, 60, 5):
+        cells = []
+        for hour in hours:
+            slot = hour * 12 + (minute // 5)
+            cells.append(
+                {
+                    "slot": slot,
+                    "label": f"{hour:02d}:{minute:02d}",
+                    "race": booked_dict.get(slot),
+                }
+            )
+        minute_rows.append({"minute": f"{minute:02d}", "cells": cells})
+
+    return render(
+        request,
+        "race/private_race_slots.html",
+        {
+            "year": year,
+            "month": month,
+            "day": day,
+            "target_date": target_date,
+            "track_id": track.value,
+            "track_name": track.label,
+            "hours": hours,
+            "minute_rows": minute_rows,
+        },
+    )
+
+
+def private_race_create(
+    request, year: int, month: int, day: int, slot: int, track_id: str
+):
+    """選択した1枠の私催レース予約フォーム表示および登録処理"""
+    track = レース.競馬場選択肢(track_id)
+    creator = 私催作成(
+        開催年=year,
+        開催月=month,
+        開催日=day,
+        開催五分枠=slot,
+        開催者=get_current_torokusha(request),
+        競馬場ID=track,
+    )
+    hour, minute = divmod(slot * 5, 60)
+
+    context = {
+        "year": year,
+        "month": month,
+        "day": day,
+        "slot": slot,
+        "time_label": f"{hour:02d}:{minute:02d}",
+        "track_id": track.value,
+        "track_name": track.label,
+        "race_id": creator.規格.レースID,
+        "result_status": None,
+        "result_message": "",
+    }
+
+    if request.method == "POST":
+        form = 私催レース編集Form(request.POST, initial=creator.私催予約用_dict())
+        try:
+            if not form.is_valid():
+                error_message = form.errors.as_text()
+                context["result_status"] = "error"
+                context["result_message"] = (
+                    f"私催レースを作成できませんでした（{error_message}）"
+                )
+            else:
+                race, created = creator.私催登録(form.cleaned_data)
+                if created:
+                    context["result_status"] = "success"
+                    context["result_message"] = "私催レースを予約・登録しました"
+                    context["created_race"] = race
+                else:
+                    context["result_status"] = "error"
+                    context["result_message"] = (
+                        "私催レースを作成できませんでした（すでに枠が埋まっています）"
+                    )
+        except Exception as e:
+            context["result_status"] = "error"
+            context["result_message"] = f"私催レースを作成できませんでした（{e}）"
+    else:
+        form = 私催レース編集Form(initial=creator.私催予約用_dict())
+
+    context["form"] = form
+    return render(request, "race/private_race_form.html", context)
 
 
 def race_run(request, race_id: str):

@@ -20,7 +20,7 @@
     </div>
 
     <div>
-        {% if race.状態 == "確定" %}
+        {% if race.状態 == "投票受付中" %}
             <form method="post" action="{% url 'race:run' race.レースID %}">
                 {% csrf_token %}
                 <button type="submit" style="padding: 10px 20px; background: #dc2626; color: #fff; border: none; border-radius: 6px; font-weight: bold; font-size: 1rem; cursor: pointer;">

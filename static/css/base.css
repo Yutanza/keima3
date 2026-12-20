@@ -1,63 +1,254 @@
-body {
-    font-family: sans-serif;
-    margin: 0;
-    background: #f4f6f8;
-    color: #222;
+/* 全ページ共通：色・線の定義（ページ側CSSからもそのまま参照する） */
+:root {
+    --色_背景全体: #f4f6f8;
+    --色_文字本文: #222;
+    --色_白: #fff;
+    --色_主緑: #14532d;
+    --色_主緑_濃: #166534;
+    --色_強調緑: #15803d;
+    --色_成功緑: #16a34a;
+    --色_強調青: #0284c7;
+    --色_強調赤: #dc2626;
+    --色_警告赤: #ef4444;
+    --色_強調黄: #facc15;
+    --色_罫線薄: #e2e8f0;
+    --色_入力枠線: #cbd5e1;
+    --色_見出し背景: #f3f2ee;
+    --色_見出し枠線: #d6d3cb;
+    --色_補助文字: #475569;
+    --色_濃灰文字: #334155;
+    --色_薄灰文字: #64748b;
+    --色_無効背景: #94a3b8;
+    --色_成功背景: #dcfce7;
+    --色_失敗背景: #fee2e2;
+    --色_失敗文字: #991b1b;
+    --色_薄緑文字: #d1fae5;
+    --色_条件文字: #555;
 }
 
-.主ナビゲーション {
-    background: #14532d;
-    color: #fff;
-    display: flex;
-    padding: 0 24px;
-}
+/* 共通スタイルは @layer base に置き、各ページの <style> や固有CSSから !important なしで上書き可能にする */
+@layer base {
+    body {
+        font-family: sans-serif;
+        margin: 0;
+        background: var(--色_背景全体);
+        color: var(--色_文字本文);
+    }
 
-.主ナビゲーション a {
-    color: #d1fae5;
-    text-decoration: none;
-    padding: 14px 20px;
-    font-weight: bold;
-}
+    /* ナビゲーション・全体レイアウト */
+    .共通_主ナビゲーション {
+        background: var(--色_主緑);
+        color: var(--色_白);
+        display: flex;
+        padding: 0 24px;
+    }
 
-.主ナビゲーション a.選択中 {
-    background: #166534;
-    color: #fff;
-    border-bottom: 3px solid #facc15;
-}
+    .共通_主ナビゲーション a {
+        color: var(--色_薄緑文字);
+        text-decoration: none;
+        padding: 14px 20px;
+        font-weight: bold;
+    }
 
-.全体領域 {
-    max-width: 1200px;
-    margin: 20px auto;
-    padding: 0 16px;
-}
+    .共通_主ナビゲーション a.状態_選択中 {
+        background: var(--色_主緑_濃);
+        color: var(--色_白);
+        border-bottom: 3px solid var(--色_強調黄);
+    }
 
-.枠パネル {
-    background: #fff;
-    padding: 16px;
-    border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
+    .共通_全体領域 {
+        max-width: 1200px;
+        margin: 20px auto;
+        padding: 0 16px;
+    }
 
-.パネル見出し {
-    margin-top: 0;
-    font-size: 1.1rem;
-}
+    .共通_戻るリンク領域 {
+        margin-bottom: 12px;
+        display: flex;
+        gap: 16px;
+    }
 
-.完了通知欄 {
-    background: #dcfce7;
-    border: 1px solid #16a34a;
-    color: #14532d;
-    padding: 12px 16px;
-    border-radius: 8px;
-    margin-bottom: 16px;
-}
+    /* 通知欄 */
+    .共通_完了通知欄 {
+        background: var(--色_成功背景);
+        border: 1px solid var(--色_成功緑);
+        color: var(--色_主緑);
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+    }
 
+    .共通_エラー通知欄 {
+        background: var(--色_失敗背景);
+        border: 1px solid var(--色_強調赤);
+        color: var(--色_失敗文字);
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+    }
 
-.エラー通知欄 {
-    background: #fee2e2;
-    border: 1px solid #dc2626;
-    color: #991b1b;
-    padding: 12px 16px;
-    border-radius: 8px;
-    margin-bottom: 16px;
+    /* パネル・見出し */
+    .共通_枠パネル {
+        background: var(--色_白);
+        padding: 16px;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .共通_枠パネル_余白狭 {
+        padding: 12px;
+    }
+
+    .共通_枠パネル_上余白 {
+        margin-top: 16px;
+    }
+
+    .共通_枠パネル_下余白 {
+        margin-bottom: 20px;
+    }
+
+    .共通_パネル見出し {
+        margin-top: 0;
+        font-size: 1.1rem;
+    }
+
+    .共通_見出し枠 {
+        background: var(--色_白);
+        padding: 14px 20px;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .共通_見出し枠_横並び {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .共通_見出し枠 h1 {
+        margin: 0 0 6px 0;
+        font-size: 1.35rem;
+    }
+
+    .共通_条件表示 {
+        color: var(--色_条件文字);
+        font-size: 0.92rem;
+    }
+
+    /* リンク */
+    .共通_強調リンク {
+        color: var(--色_主緑);
+        text-decoration: underline;
+    }
+
+    /* フォーム・入力項目 */
+    .共通_入力項目 {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 0.9rem;
+    }
+
+    .共通_入力項目 label {
+        font-weight: bold;
+        color: var(--色_濃灰文字);
+    }
+
+    .共通_入力項目 input,
+    .共通_入力項目 select,
+    .共通_入力欄 {
+        padding: 6px 10px;
+        border: 1px solid var(--色_入力枠線);
+        border-radius: 4px;
+        font-size: 0.95rem;
+    }
+
+    /* ボタン */
+    .共通_ボタン {
+        display: inline-block;
+        padding: 8px 18px;
+        border: none;
+        border-radius: 6px;
+        color: var(--色_白);
+        font-weight: bold;
+        font-size: 0.95rem;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .共通_ボタン:disabled {
+        background: var(--色_無効背景);
+        cursor: not-allowed;
+    }
+
+    .共通_ボタン_緑 { background: var(--色_強調緑); }
+    .共通_ボタン_成功 { background: var(--色_成功緑); }
+    .共通_ボタン_青 { background: var(--色_強調青); }
+    .共通_ボタン_赤 { background: var(--色_強調赤); }
+    .共通_ボタン_灰 { background: var(--色_補助文字); }
+
+    /* 共通テーブル（出走表・結果・履歴・所有馬・レース一覧で共用） */
+    .共通_表スクロール枠 {
+        overflow-x: auto;
+    }
+
+    .共通_データ表 {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+    }
+
+    .共通_データ表 th,
+    .共通_データ表 td {
+        border: 1px solid var(--色_罫線薄);
+        padding: 6px 5px;
+        text-align: center;
+    }
+
+    .共通_データ表 thead th,
+    .共通_データ表 tbody th {
+        background: var(--色_見出し背景);
+        font-weight: bold;
+        vertical-align: middle;
+    }
+
+    .共通_データ表 td.共通_左寄せ {
+        text-align: left;
+        font-weight: bold;
+        padding-left: 8px;
+        white-space: nowrap;
+    }
+
+    .共通_データ表 td.共通_強調数値 {
+        font-weight: bold;
+        color: var(--色_強調赤);
+    }
+
+    .共通_補助情報列 {
+        font-size: 0.82rem;
+        color: var(--色_補助文字);
+    }
+
+    /* 枠番バッジ */
+    .共通_枠番表示 {
+        display: inline-block;
+        width: 24px;
+        height: 24px;
+        line-height: 24px;
+        border-radius: 4px;
+        font-weight: bold;
+        border: 1px solid #ccc;
+    }
+
+    .共通_枠番_1 { background: #fff; color: #000; }
+    .共通_枠番_2 { background: #222; color: #fff; }
+    .共通_枠番_3 { background: var(--色_強調赤); color: #fff; }
+    .共通_枠番_4 { background: #2563eb; color: #fff; }
+    .共通_枠番_5 { background: #eab308; color: #000; }
+    .共通_枠番_6 { background: var(--色_成功緑); color: #fff; }
+    .共通_枠番_7 { background: #ea580c; color: #fff; }
+    .共通_枠番_8 { background: #ec4899; color: #fff; }
 }

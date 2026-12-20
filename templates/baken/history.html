@@ -1,20 +1,15 @@
 {% extends "base.html" %}
-{% load static %}
 
 {% block ページタイトル %}馬券購入履歴 - KRA競馬システム{% endblock %}
 
-{% block 固有CSS %}
-<link rel="stylesheet" href="{% static 'css/baken/entry.css' %}">
-{% endblock %}
-
 {% block メイン領域 %}
-<div class="レース見出し枠">
+<div class="共通_見出し枠">
     <h1>{{ user_obj.名前 }} の馬券購入履歴</h1>
 </div>
 
-<div class="枠パネル 表パネル">
-    <div class="表スクロール枠">
-        <table class="出走表テーブル">
+<div class="共通_枠パネル 共通_枠パネル_余白狭">
+    <div class="共通_表スクロール枠">
+        <table class="共通_データ表">
             <thead>
                 <tr>
                     <th>ID</th>
@@ -31,20 +26,20 @@
             <tbody>
                 {% for h in histories %}
                 <tr>
-                    <td class="補助情報列">{{ h.id }}</td>
-                    <td class="馬名列">
+                    <td class="共通_補助情報列">{{ h.id }}</td>
+                    <td class="共通_左寄せ">
                         {% if h.レース.状態 == "終了" %}
-                            <a href="{% url 'race:result' h.レース.レースID %}">{{ h.レース.レース名 }}</a>
+                            <a href="{% url 'race:result' h.レース.レースID %}" class="共通_強調リンク">{{ h.レース.レース名 }}</a>
                         {% else %}
-                            <a href="{% url 'baken:entry' h.レース.レースID %}">{{ h.レース.レース名 }}</a>
+                            <a href="{% url 'baken:entry' h.レース.レースID %}" class="共通_強調リンク">{{ h.レース.レース名 }}</a>
                         {% endif %}
                     </td>
                     <td><strong>{{ h.券種名 }}</strong></td>
-                    <td class="補助情報列">{{ h.方式名 }}</td>
-                    <td class="馬名列">{{ h.選択内容表示 }}</td>
+                    <td class="共通_補助情報列">{{ h.方式名 }}</td>
+                    <td class="共通_左寄せ">{{ h.選択内容表示 }}</td>
                     <td>{{ h.点数 }}点</td>
                     <td>{{ h.合計購入額 }}円</td>
-                    <td class="オッズ列">{{ h.合計払戻額 }}円</td>
+                    <td class="共通_強調数値">{{ h.合計払戻額 }}円</td>
                     <td>{{ h.精算状態 }}</td>
                 </tr>
                 {% empty %}

@@ -129,11 +129,13 @@
 │   │   ├── 0001_initial.py
 │   │   ├── 0002_delete_baken.py
 │   │   ├── 0003_add_tansho_odds_colum.py
+│   │   ├── 0004_add_date_place_prize.py
 │   │   ├── __init__.py
 │   │   └── __pycache__
 │   │       ├── 0001_initial.cpython-312.pyc
 │   │       ├── 0002_delete_baken.cpython-312.pyc
 │   │       ├── 0003_add_tansho_odds_colum.cpython-312.pyc
+│   │       ├── 0004_add_date_place_prize.cpython-312.pyc
 │   │       └── __init__.cpython-312.pyc
 │   ├── models.py
 │   ├── syussou_junbi
@@ -141,10 +143,12 @@
 │   │   │   ├── bamei_seisei.cpython-312.pyc
 │   │   │   ├── data_bamei_seisei.cpython-312.pyc
 │   │   │   ├── kra_horse_register.cpython-312.pyc
+│   │   │   ├── protcol.cpython-312.pyc
 │   │   │   └── syussou_sakusei.cpython-312.pyc
 │   │   ├── bamei_seisei.py
 │   │   ├── data_bamei_seisei.py
 │   │   ├── kra_horse_register.py
+│   │   ├── protcol.py
 │   │   └── syussou_sakusei.py
 │   ├── tests.py
 │   ├── urls.py
@@ -172,7 +176,9 @@
     ├── base.html
     └── race
         ├── horse_detail.html
+        ├── private_race_form.html
+        ├── private_race_slots.html
         ├── race_list.html
         └── result.html
 
-40 directories, 136 files
+40 directories, 142 files

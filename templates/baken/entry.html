@@ -8,10 +8,10 @@
 {% endblock %}
 
 {% block メイン領域 %}
-<div class="レース見出し枠" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+<div class="共通_見出し枠 共通_見出し枠_横並び">
     <div>
         <h1>{{ race.レース名 }}</h1>
-        <div class="レース条件表示">
+        <div class="共通_条件表示">
             {{ race.get_レース種別_display }} {{ race.距離 }}m（{{ race.get_周回方向_display }}・{{ race.コーナー数 }}コーナー）
             ｜ 天候：{{ race.get_天気_display }}
             ｜ 馬場：{{ race.get_馬場_display }}
@@ -23,7 +23,7 @@
         {% if race.状態 == "投票受付中" %}
             <form method="post" action="{% url 'race:run' race.レースID %}">
                 {% csrf_token %}
-                <button type="submit" style="padding: 10px 20px; background: #dc2626; color: #fff; border: none; border-radius: 6px; font-weight: bold; font-size: 1rem; cursor: pointer;">
+                <button type="submit" class="共通_ボタン 共通_ボタン_赤 馬券購入_発走ボタン">
                     締切・レース発走！
                 </button>
             </form>
@@ -33,40 +33,40 @@
     </div>
 </div>
 
-<div id="券種タブ領域" class="券種タブ群">
+<div id="券種タブ領域" class="馬券購入_券種タブ群">
     {% for t in ticket_types %}
-        <button type="button" class="券種タブボタン" data-code="{{ t.券種コード }}">{{ t.券種名 }}</button>
+        <button type="button" class="馬券購入_券種タブボタン js_券種タブ" data-code="{{ t.券種コード }}">{{ t.券種名 }}</button>
     {% endfor %}
 </div>
 
-<div id="方式選択バー" class="方式選択バー">
-    <span class="方式見出し">方式</span>
-    <button type="button" class="方式タブボタン" data-mode="formation">通常／フォーメーション</button>
-    <button type="button" class="方式タブボタン" data-mode="nagashi">ながし</button>
-    <button type="button" class="方式タブボタン" data-mode="box">ボックス</button>
+<div id="方式選択バー" class="馬券購入_方式選択バー">
+    <span class="馬券購入_方式見出し">方式</span>
+    <button type="button" class="馬券購入_方式タブボタン js_方式タブ" data-mode="formation">通常／フォーメーション</button>
+    <button type="button" class="馬券購入_方式タブボタン js_方式タブ" data-mode="nagashi">ながし</button>
+    <button type="button" class="馬券購入_方式タブボタン js_方式タブ" data-mode="box">ボックス</button>
 </div>
 
-<div class="二列配置領域">
-    <div class="枠パネル 表パネル">
-        <div id="案内表示欄" class="操作案内文"></div>
-        <div class="表スクロール枠">
-            <table class="出走表テーブル">
+<div class="馬券購入_二列配置領域">
+    <div class="共通_枠パネル 共通_枠パネル_余白狭">
+        <div id="案内表示欄" class="馬券購入_操作案内文"></div>
+        <div class="共通_表スクロール枠">
+            <table class="共通_データ表">
                 <thead id="出走表見出し行"></thead>
                 <tbody id="出走表本体">
                     {% for row in entries %}
                     <tr data-bracket="{{ row.枠 }}" data-number="{{ row.馬番 }}">
-                        <td><span class="枠番表示 枠-{{ row.枠 }}">{{ row.枠 }}</span></td>
+                        <td><span class="共通_枠番表示 共通_枠番_{{ row.枠 }}">{{ row.枠 }}</span></td>
                         <td><strong>{{ row.馬番 }}</strong></td>
-                        <td class="馬名列">
-                            <a href="{% url 'race:horse_detail' row.馬.馬_id %}" style="color: #14532d; text-decoration: underline;">
+                        <td class="共通_左寄せ">
+                            <a href="{% url 'race:horse_detail' row.馬.馬_id %}" class="共通_強調リンク">
                                 {{ row.馬.馬名 }}
                             </a>
                         </td>
-                        <td class="補助情報列">{{ row.馬.get_性別_display }}{{ row.馬.年齢 }}</td>
-                        <td class="補助情報列">{{ row.斤量 }}</td>
-                        <td class="補助情報列">-</td>
-                        <td class="オッズ列">{{ row.AIオッズ|default:"-" }}</td>
-                        <td class="補助情報列">{{ forloop.counter }}</td>
+                        <td class="共通_補助情報列">{{ row.馬.get_性別_display }}{{ row.馬.年齢 }}</td>
+                        <td class="共通_補助情報列">{{ row.斤量 }}</td>
+                        <td class="共通_補助情報列">-</td>
+                        <td class="共通_強調数値 js_選択列挿入基準">{{ row.AIオッズ|default:"-" }}</td>
+                        <td class="共通_補助情報列">{{ forloop.counter }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -74,34 +74,34 @@
         </div>
     </div>
 
-    <div class="枠パネル">
-        <div style="margin-bottom: 10px; font-weight: bold; color: #14532d;">
+    <div class="共通_枠パネル">
+        <div class="馬券購入_口座残高表示">
             現在の口座保有額：{{ bank_obj.保有額 }}円
         </div>
 
-        <div id="選択状況表示欄" class="選択状況枠"></div>
+        <div id="選択状況表示欄" class="馬券購入_選択状況枠"></div>
 
-        <div class="単価入力行">
+        <div class="馬券購入_単価入力行">
             <label for="単価入力欄">1点あたり：</label>
-            <input type="number" id="単価入力欄" value="100" min="100" step="100">
+            <input type="number" id="単価入力欄" class="共通_入力欄" value="100" min="100" step="100">
             <span>円</span>
         </div>
 
-        <div class="点数小計表示">
+        <div class="馬券購入_点数小計表示">
             点数：<span id="点数表示欄">0</span>点 ／ 小計：<span id="小計表示欄">0</span>円
         </div>
 
-        <button type="button" id="買い目追加ボタン" class="追加ボタン" disabled>購入予定へ追加</button>
+        <button type="button" id="買い目追加ボタン" class="共通_ボタン 共通_ボタン_青 馬券購入_追加ボタン" disabled>購入予定へ追加</button>
 
-        <div class="購入予定枠">
-            <div class="購入予定見出し">購入予定リスト</div>
+        <div class="馬券購入_購入予定枠">
+            <div class="馬券購入_購入予定見出し">購入予定リスト</div>
             <div id="購入予定一覧領域" data-odds-url="{% url 'baken:odds_preview' race.レースID %}"></div>
-            <div class="合計金額表示">合計：<span id="合計金額表示欄">0</span>円</div>
+            <div class="馬券購入_合計金額表示">合計：<span id="合計金額表示欄">0</span>円</div>
 
             <form method="post">
                 {% csrf_token %}
                 <input type="hidden" name="cart_data" id="購入データ送信欄" value="[]">
-                <button type="submit" id="購入確定ボタン" class="確定ボタン" disabled>馬券を購入確定する</button>
+                <button type="submit" id="購入確定ボタン" class="共通_ボタン 共通_ボタン_成功 馬券購入_確定ボタン" disabled>馬券を購入確定する</button>
             </form>
         </div>
     </div>

@@ -4,40 +4,25 @@
 
 {% block 固有CSS %}
 <style>
-    .条件グリッド {
+    .私催予約_説明文 {
+        font-size: 0.9rem;
+        color: var(--色_補助文字);
+        margin-top: 0;
+    }
+
+    .私催予約_条件グリッド {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
         gap: 12px 16px;
         margin-bottom: 16px;
     }
-    .入力項目 {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        font-size: 0.9rem;
-    }
-    .入力項目 label {
-        font-weight: bold;
-        color: #334155;
-    }
-    .入力項目 input,
-    .入力項目 select {
-        padding: 6px 8px;
-        border: 1px solid #cbd5e1;
-        border-radius: 4px;
-        font-size: 0.95rem;
-    }
-    .予約ボタン {
+
+    .私催予約_予約ボタン {
         padding: 10px 24px;
-        background: #15803d;
-        color: #fff;
-        border: none;
-        border-radius: 6px;
         font-size: 1rem;
-        font-weight: bold;
-        cursor: pointer;
     }
-    .結果小通知 {
+
+    .私催予約_結果小通知 {
         display: inline-block;
         padding: 8px 14px;
         border-radius: 6px;
@@ -45,62 +30,54 @@
         margin-bottom: 14px;
         white-space: pre-line;
     }
-    .結果小通知.成功 {
-        background: #dcfce7;
-        border: 1px solid #16a34a;
-        color: #14532d;
+
+    .私催予約_結果小通知.状態_成功 {
+        background: var(--色_成功背景);
+        border: 1px solid var(--色_成功緑);
+        color: var(--色_主緑);
     }
-    .結果小通知.失敗 {
-        background: #fee2e2;
-        border: 1px solid #dc2626;
-        color: #991b1b;
-    }
-    .一覧戻るボタン {
-        display: inline-block;
-        padding: 8px 18px;
-        background: #475569;
-        color: #fff;
-        text-decoration: none;
-        border-radius: 6px;
-        font-size: 0.92rem;
-        font-weight: bold;
+
+    .私催予約_結果小通知.状態_失敗 {
+        background: var(--色_失敗背景);
+        border: 1px solid var(--色_強調赤);
+        color: var(--色_失敗文字);
     }
 </style>
 {% endblock %}
 
 {% block メイン領域 %}
-<div class="枠パネル">
-    <h2 class="パネル見出し">私催レース作成フォーム</h2>
-    <p style="font-size: 0.9rem; color: #475569; margin-top: 0;">
+<div class="共通_枠パネル">
+    <h2 class="共通_パネル見出し">私催レース作成フォーム</h2>
+    <p class="私催予約_説明文">
         {{ year }}年{{ month }}月{{ day }}日 {{ time_label }} ／ {{ track_name }}（レースID：{{ race_id }}）
     </p>
 
     {% if result_status %}
         <div>
-            <div class="結果小通知 {% if result_status == 'success' %}成功{% else %}失敗{% endif %}">
+            <div class="私催予約_結果小通知 {% if result_status == 'success' %}状態_成功{% else %}状態_失敗{% endif %}">
                 {{ result_message }}
             </div>
         </div>
         <div>
-            <a href="{% url 'race:list' %}" class="一覧戻るボタン">レース一覧に戻る</a>
+            <a href="{% url 'race:list' %}" class="共通_ボタン 共通_ボタン_灰">レース一覧に戻る</a>
         </div>
     {% else %}
-        <div style="margin-bottom: 12px;">
+        <div class="共通_戻るリンク領域">
             <a href="{% url 'race:private_slots' year month day track_id %}">← 枠一覧へ戻る</a>
         </div>
 
         <form method="post">
             {% csrf_token %}
-            <div class="条件グリッド">
+            <div class="私催予約_条件グリッド">
                 {% for field in form %}
-                <div class="入力項目">
+                <div class="共通_入力項目">
                     <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                     {{ field }}
                 </div>
                 {% endfor %}
             </div>
 
-            <button type="submit" class="予約ボタン">開催予約</button>
+            <button type="submit" class="共通_ボタン 共通_ボタン_緑 私催予約_予約ボタン">開催予約</button>
         </form>
     {% endif %}
 </div>

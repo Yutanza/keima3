@@ -1,41 +1,50 @@
 {% extends "base.html" %}
-{% load static %}
 
 {% block ページタイトル %}マイページ - KRA競馬システム{% endblock %}
 
 {% block 固有CSS %}
-<link rel="stylesheet" href="{% static 'css/baken/entry.css' %}">
+<style>
+    .マイページ_切替フォーム {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .マイページ_切替ボタン {
+        padding: 6px 16px;
+    }
+</style>
 {% endblock %}
 
 {% block メイン領域 %}
-<div class="レース見出し枠">
+<div class="共通_見出し枠">
     <h1>マイページ：{{ user_obj.名前 }}（ID: {{ user_obj.id }}）</h1>
-    <div class="レース条件表示">
+    <div class="共通_条件表示">
         現在の口座残高：<strong>{{ bank_obj.保有額 }}円</strong> ／ 借入残高：<strong>{{ bank_obj.借入額 }}円</strong>
     </div>
 </div>
 
-<div class="枠パネル" style="margin-bottom: 20px;">
-    <h2 class="パネル見出し">操作利用者の切り替え</h2>
-    <form method="post" action="{% url 'account:switch' %}" style="display: flex; gap: 10px; align-items: center;">
+<div class="共通_枠パネル 共通_枠パネル_下余白">
+    <h2 class="共通_パネル見出し">操作利用者の切り替え</h2>
+    <form method="post" action="{% url 'account:switch' %}" class="マイページ_切替フォーム">
         {% csrf_token %}
-        <select name="torokusha_id" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 4px;">
+        <select name="torokusha_id" class="共通_入力欄">
             {% for u in all_users %}
                 <option value="{{ u.id }}" {% if u.id == user_obj.id %}selected{% endif %}>
                     {{ u.id }}: {{ u.名前 }}
                 </option>
             {% endfor %}
         </select>
-        <button type="submit" style="padding: 6px 16px; background: #15803d; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
+        <button type="submit" class="共通_ボタン 共通_ボタン_緑 マイページ_切替ボタン">
             切替
         </button>
     </form>
 </div>
 
-<div class="枠パネル 表パネル">
-    <h2 class="パネル見出し">所有馬一覧（{{ horses|length }}頭）</h2>
-    <div class="表スクロール枠">
-        <table class="出走表テーブル">
+<div class="共通_枠パネル 共通_枠パネル_余白狭">
+    <h2 class="共通_パネル見出し">所有馬一覧（{{ horses|length }}頭）</h2>
+    <div class="共通_表スクロール枠">
+        <table class="共通_データ表">
             <thead>
                 <tr>
                     <th>馬ID</th>
@@ -50,13 +59,13 @@
             <tbody>
                 {% for h in horses %}
                 <tr>
-                    <td class="補助情報列">{{ h.馬_id }}</td>
-                    <td class="馬名列">
-                        <a href="{% url 'race:horse_detail' h.馬_id %}" style="color: #14532d; text-decoration: underline;">
+                    <td class="共通_補助情報列">{{ h.馬_id }}</td>
+                    <td class="共通_左寄せ">
+                        <a href="{% url 'race:horse_detail' h.馬_id %}" class="共通_強調リンク">
                             {{ h.馬名 }}
                         </a>
                     </td>
-                    <td class="補助情報列">{{ h.get_性別_display }}{{ h.年齢 }}</td>
+                    <td class="共通_補助情報列">{{ h.get_性別_display }}{{ h.年齢 }}</td>
                     <td>{{ h.スピード|floatformat:3 }}</td>
                     <td>{{ h.持久力|floatformat:3 }}</td>
                     <td>{{ h.勝負根性|floatformat:3 }}</td>

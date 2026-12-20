@@ -33,17 +33,17 @@ export class 馬券購入画面描画 {
 
     bind_操作イベント() {
         this.要素_dict.券種タブ領域.addEventListener("click", (e) => {
-            if (!e.target.classList.contains("券種タブボタン")) return;
+            if (!e.target.classList.contains("js_券種タブ")) return;
             this.検討状態.券種変更(Number(e.target.dataset.code));
         });
 
         this.要素_dict.方式選択バー.addEventListener("click", (e) => {
-            if (!e.target.classList.contains("方式タブボタン")) return;
+            if (!e.target.classList.contains("js_方式タブ")) return;
             this.検討状態.方式変更(e.target.dataset.mode);
         });
 
         this.要素_dict.出走表見出し行.addEventListener("click", (e) => {
-            if (!e.target.classList.contains("列操作小ボタン")) return;
+            if (!e.target.classList.contains("js_列操作ボタン")) return;
             const 列_idx = parseInt(e.target.dataset.col, 10);
             if (e.target.dataset.action === "all") {
                 this.検討状態.列一括選択(列_idx);
@@ -53,7 +53,7 @@ export class 馬券購入画面描画 {
         });
 
         this.要素_dict.出走表本体.addEventListener("click", (e) => {
-            const セル = e.target.closest(".選択セル");
+            const セル = e.target.closest(".js_選択セル");
             if (!セル) return;
             const 列_idx = parseInt(セル.dataset.col, 10);
             const 対象番号 = parseInt(セル.dataset.target, 10);
@@ -97,7 +97,7 @@ export class 馬券購入画面描画 {
         });
 
         this.要素_dict.購入予定一覧領域.addEventListener("click", (e) => {
-            if (!e.target.classList.contains("削除ボタン")) return;
+            if (!e.target.classList.contains("js_削除ボタン")) return;
             const 削除_idx = parseInt(e.target.dataset.idx, 10);
             this.予定買い目.削除(削除_idx);
         });
@@ -118,14 +118,14 @@ export class 馬券購入画面描画 {
     sync_タブ状態() {
         const { 選択中券種, 選択中方式 } = this.検討状態;
 
-        document.querySelectorAll(".券種タブボタン").forEach((btn) => {
-            btn.classList.toggle("選択中", Number(btn.dataset.code) === 選択中券種.券種コード);
+        document.querySelectorAll(".js_券種タブ").forEach((btn) => {
+            btn.classList.toggle("状態_選択中", Number(btn.dataset.code) === 選択中券種.券種コード);
         });
 
         this.要素_dict.方式選択バー.hidden = !選択中券種.方式選択対象;
 
-        document.querySelectorAll(".方式タブボタン").forEach((btn) => {
-            btn.classList.toggle("選択中", btn.dataset.mode === 選択中方式);
+        document.querySelectorAll(".js_方式タブ").forEach((btn) => {
+            btn.classList.toggle("状態_選択中", btn.dataset.mode === 選択中方式);
         });
     }
 
@@ -139,11 +139,11 @@ export class 馬券購入画面描画 {
             .map((列, idx) => {
                 const 全通り無効 = 列.軸限定 ? "disabled" : "";
                 return `
-                    <th class="選択列見出し">
-                        <div class="列タイトル">${列.見出し}</div>
-                        <div class="列一括ボタン群">
-                            <button type="button" class="列操作小ボタン" data-action="all" data-col="${idx}" ${全通り無効}>全通り</button>
-                            <button type="button" class="列操作小ボタン" data-action="clear" data-col="${idx}">クリア</button>
+                    <th class="馬券購入_選択列見出し">
+                        <div class="馬券購入_列タイトル">${列.見出し}</div>
+                        <div class="馬券購入_列一括ボタン群">
+                            <button type="button" class="馬券購入_列操作小ボタン js_列操作ボタン" data-action="all" data-col="${idx}" ${全通り無効}>全通り</button>
+                            <button type="button" class="馬券購入_列操作小ボタン js_列操作ボタン" data-action="clear" data-col="${idx}">クリア</button>
                         </div>
                     </th>
                 `;
@@ -155,9 +155,9 @@ export class 馬券購入画面描画 {
                 <th>枠</th>
                 <th>馬番</th>
                 <th>馬名</th>
-                <th class="補助情報列">性齢</th>
-                <th class="補助情報列">斤量</th>
-                <th class="補助情報列">脚質</th>
+                <th class="共通_補助情報列">性齢</th>
+                <th class="共通_補助情報列">斤量</th>
+                <th class="共通_補助情報列">脚質</th>
                 ${選択列_HTML}
                 <th>単勝予想</th>
                 <th>人気</th>
@@ -165,21 +165,21 @@ export class 馬券購入画面描画 {
         `;
 
         this.要素_dict.出走表本体.querySelectorAll("tr").forEach((tr) => {
-            tr.querySelectorAll(".選択セル").forEach((セル) => セル.remove());
+            tr.querySelectorAll(".js_選択セル").forEach((セル) => セル.remove());
 
             const 対象番号 = parseInt(
                 選択中券種.枠連対象 ? tr.dataset.bracket : tr.dataset.number,
                 10
             );
-            const オッズセル = tr.querySelector(".オッズ列");
+            const 挿入基準セル = tr.querySelector(".js_選択列挿入基準");
 
             列定義_list.forEach((_, idx) => {
                 const セル = document.createElement("td");
-                セル.className = "選択セル";
+                セル.className = "馬券購入_選択セル js_選択セル";
                 セル.dataset.col = idx;
                 セル.dataset.target = 対象番号;
-                セル.innerHTML = '<span class="マーク枠"></span>';
-                tr.insertBefore(セル, オッズセル);
+                セル.innerHTML = '<span class="馬券購入_マーク枠 js_マーク枠"></span>';
+                tr.insertBefore(セル, 挿入基準セル);
             });
         });
     }
@@ -190,16 +190,16 @@ export class 馬券購入画面描画 {
     render_選択表示() {
         const { 列定義_list, 列別選択_list } = this.検討状態;
 
-        this.要素_dict.出走表本体.querySelectorAll(".選択セル").forEach((セル) => {
+        this.要素_dict.出走表本体.querySelectorAll(".js_選択セル").forEach((セル) => {
             const 列_idx = parseInt(セル.dataset.col, 10);
             const 対象番号 = parseInt(セル.dataset.target, 10);
             const 列定義 = 列定義_list[列_idx];
             const 選択判定 = 列別選択_list[列_idx]?.includes(対象番号) ?? false;
 
-            const マーク枠 = セル.querySelector(".マーク枠");
+            const マーク枠 = セル.querySelector(".js_マーク枠");
             マーク枠.textContent = 選択判定 ? "✓" : "";
-            マーク枠.classList.toggle("選択済み", 選択判定 && !列定義.軸限定);
-            マーク枠.classList.toggle("軸選択済み", 選択判定 && 列定義.軸限定);
+            マーク枠.classList.toggle("状態_選択済み", 選択判定 && !列定義.軸限定);
+            マーク枠.classList.toggle("状態_軸選択済み", 選択判定 && 列定義.軸限定);
         });
     }
 
@@ -212,7 +212,7 @@ export class 馬券購入画面描画 {
                 const 選択_list = 列別選択_list[idx] ?? [];
                 const 番号文字列 =
                     選択_list.length > 0 ? 選択_list.map((n) => `${n}${単位}`).join(", ") : "未選択";
-                return `<div class="選択状況行"><strong>${列.見出し}：</strong>${番号文字列}</div>`;
+                return `<div class="馬券購入_選択状況行"><strong>${列.見出し}：</strong>${番号文字列}</div>`;
             })
             .join("");
 
@@ -227,7 +227,7 @@ export class 馬券購入画面描画 {
 
         if (明細_list.length === 0) {
             this.要素_dict.購入予定一覧領域.innerHTML =
-                '<div class="未選択案内">まだ買い目が追加されていません</div>';
+                '<div class="馬券購入_未選択案内">まだ買い目が追加されていません</div>';
             this.要素_dict.合計金額表示欄.textContent = "0";
             this.要素_dict.購入データ送信欄.value = "[]";
             this.要素_dict.購入確定ボタン.disabled = true;
@@ -237,12 +237,12 @@ export class 馬券購入画面描画 {
         this.要素_dict.購入予定一覧領域.innerHTML = 明細_list
             .map(
                 (明細, idx) => `
-                <div class="購入明細行">
+                <div class="馬券購入_購入明細行">
                     <div>
                         <strong>[${明細.券種名} / ${明細.方式名}]</strong> ${明細.選択表示}<br>
-                        <span class="購入明細内訳">${明細.点数}点 × ${明細.単価.toLocaleString()}円 ＝ ${明細.小計.toLocaleString()}円 ／ 想定倍率：<strong>${明細.オッズ表示 ?? "-"}</strong></span>
+                        <span class="馬券購入_購入明細内訳">${明細.点数}点 × ${明細.単価.toLocaleString()}円 ＝ ${明細.小計.toLocaleString()}円 ／ 想定倍率：<strong>${明細.オッズ表示 ?? "-"}</strong></span>
                     </div>
-                    <button type="button" class="削除ボタン" data-idx="${idx}">削除</button>
+                    <button type="button" class="馬券購入_削除ボタン js_削除ボタン" data-idx="${idx}">削除</button>
                 </div>
             `
             )

@@ -4,63 +4,75 @@
 
 {% block 固有CSS %}
 <style>
-    .枠表スクロール {
+    .私催枠一覧_説明文 {
+        font-size: 0.88rem;
+        color: var(--色_補助文字);
+        margin-top: 0;
+    }
+
+    .私催枠一覧_枠表スクロール {
         overflow-x: auto;
     }
-    .枠表テーブル {
+
+    .私催枠一覧_枠表テーブル {
         border-collapse: collapse;
         font-size: 0.78rem;
         white-space: nowrap;
     }
-    .枠表テーブル th,
-    .枠表テーブル td {
-        border: 1px solid #e2e8f0;
+
+    .私催枠一覧_枠表テーブル th,
+    .私催枠一覧_枠表テーブル td {
+        border: 1px solid var(--色_罫線薄);
         padding: 0;
         text-align: center;
         min-width: 48px;
     }
-    .枠表テーブル thead th,
-    .枠表テーブル tbody th {
-        background: #f3f2ee;
+
+    .私催枠一覧_枠表テーブル thead th,
+    .私催枠一覧_枠表テーブル tbody th {
+        background: var(--色_見出し背景);
         padding: 6px 4px;
         font-weight: bold;
     }
-    .枠リンク {
+
+    .私催枠一覧_枠リンク {
         display: block;
         padding: 8px 4px;
-        background: #dcfce7;
-        color: #14532d;
+        background: var(--色_成功背景);
+        color: var(--色_主緑);
         text-decoration: none;
         font-weight: bold;
     }
-    .枠リンク:hover {
+
+    .私催枠一覧_枠リンク:hover {
         background: #86efac;
     }
-    .枠予約済 {
+
+    .私催枠一覧_枠予約済 {
         display: block;
         padding: 8px 4px;
-        background: #e2e8f0;
-        color: #64748b;
+        background: var(--色_罫線薄);
+        color: var(--色_薄灰文字);
         cursor: not-allowed;
     }
 </style>
 {% endblock %}
 
 {% block メイン領域 %}
-<div style="margin-bottom: 12px;">
+<div class="共通_戻るリンク領域">
     <a href="{% url 'race:list' %}">← レース一覧へ戻る</a>
 </div>
 
-<div class="枠パネル">
-    <h2 class="パネル見出し">
+<div class="共通_枠パネル">
+    <h2 class="共通_パネル見出し">
         {{ target_date|date:"Y年m月d日" }} ／ {{ track_name }}（全288枠）
     </h2>
-    <p style="font-size: 0.88rem; color: #475569; margin-top: 0;">
+    <p class="私催枠一覧_説明文">
         緑の空き枠をクリックすると、私催レース作成フォームへ移動します。
     </p>
 
-    <div class="枠表スクロール">
-        <table class="枠表テーブル">
+    <div class="私催枠一覧_枠表スクロール">
+        <table class="私催枠一覧_枠表テーブル">
             <thead>
                 <tr>
                     <th>分 \ 時</th>
@@ -76,11 +88,11 @@
                     {% for cell in row.cells %}
                     <td>
                         {% if cell.race %}
-                            <span class="枠予約済" title="{{ cell.label }} {{ cell.race.レース名 }}">済</span>
+                            <span class="私催枠一覧_枠予約済" title="{{ cell.label }} {{ cell.race.レース名 }}">済</span>
                         {% else %}
                             <a
                                 href="{% url 'race:private_create' year month day cell.slot track_id %}"
-                                class="枠リンク"
+                                class="私催枠一覧_枠リンク"
                                 title="{{ cell.label }} 空き"
                             >空</a>
                         {% endif %}

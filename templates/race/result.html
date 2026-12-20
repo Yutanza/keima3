@@ -1,21 +1,37 @@
 {% extends "base.html" %}
-{% load static %}
 
 {% block ページタイトル %}{{ race.レース名 }} - レース結果{% endblock %}
 
 {% block 固有CSS %}
-<link rel="stylesheet" href="{% static 'css/baken/entry.css' %}">
+<style>
+    .レース結果_払戻見出し {
+        margin: 0 0 10px 0;
+        font-size: 1.1rem;
+    }
+
+    .レース結果_券種列 {
+        width: 120px;
+    }
+
+    .レース結果_払戻金列 {
+        width: 160px;
+    }
+
+    .レース結果_倍率列 {
+        width: 120px;
+    }
+</style>
 {% endblock %}
 
 {% block メイン領域 %}
-<div style="margin-bottom: 12px; display: flex; gap: 16px;">
+<div class="共通_戻るリンク領域">
     <a href="{% url 'race:list' %}">← レース一覧へ戻る</a>
     <a href="{% url 'baken:history' %}">購入馬券履歴を確認する →</a>
 </div>
 
-<div class="レース見出し枠">
+<div class="共通_見出し枠">
     <h1>{{ race.レース名 }}</h1>
-    <div class="レース条件表示">
+    <div class="共通_条件表示">
         {{ race.get_レース種別_display }} {{ race.距離 }}m（{{ race.get_周回方向_display }}・{{ race.コーナー数 }}コーナー）
         ｜ 天候：{{ race.get_天気_display }}
         ｜ 馬場：{{ race.get_馬場_display }}
@@ -24,9 +40,9 @@
     </div>
 </div>
 
-<div class="枠パネル 表パネル">
-    <div class="表スクロール枠">
-        <table class="出走表テーブル">
+<div class="共通_枠パネル 共通_枠パネル_余白狭">
+    <div class="共通_表スクロール枠">
+        <table class="共通_データ表">
             <thead>
                 <tr>
                     <th>着順</th>
@@ -46,20 +62,20 @@
                 {% for row in entries %}
                 <tr>
                     <td><strong>{{ row.予想着順 }}</strong></td>
-                    <td><span class="枠番表示 枠-{{ row.枠 }}">{{ row.枠 }}</span></td>
+                    <td><span class="共通_枠番表示 共通_枠番_{{ row.枠 }}">{{ row.枠 }}</span></td>
                     <td><strong>{{ row.馬番 }}</strong></td>
-                    <td class="馬名列">
-                        <a href="{% url 'race:horse_detail' row.馬.馬_id %}" style="color: #14532d; text-decoration: underline;">
+                    <td class="共通_左寄せ">
+                        <a href="{% url 'race:horse_detail' row.馬.馬_id %}" class="共通_強調リンク">
                             {{ row.馬.馬名 }}
                         </a>
                     </td>
-                    <td class="補助情報列">{{ row.馬.get_性別_display }}{{ row.馬.年齢 }}</td>
-                    <td class="補助情報列">{{ row.斤量 }}</td>
-                    <td class="補助情報列">{{ row.馬体重|floatformat:0 }}kg</td>
-                    <td class="補助情報列">{{ row.区間別着順|join:" → " }}</td>
+                    <td class="共通_補助情報列">{{ row.馬.get_性別_display }}{{ row.馬.年齢 }}</td>
+                    <td class="共通_補助情報列">{{ row.斤量 }}</td>
+                    <td class="共通_補助情報列">{{ row.馬体重|floatformat:0 }}kg</td>
+                    <td class="共通_補助情報列">{{ row.区間別着順|join:" → " }}</td>
                     <td><strong>{{ row.予測タイム }}</strong></td>
                     <td>{{ row.着差 }}</td>
-                    <td class="オッズ列">{{ row.AIオッズ }}</td>
+                    <td class="共通_強調数値">{{ row.AIオッズ }}</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -68,16 +84,16 @@
 </div>
 
 {% if payout_rows %}
-<div class="枠パネル 表パネル" style="margin-top: 16px;">
-    <h2 style="margin: 0 0 10px 0; font-size: 1.1rem;">払戻結果（100円あたり）</h2>
-    <div class="表スクロール枠">
-        <table class="出走表テーブル">
+<div class="共通_枠パネル 共通_枠パネル_余白狭 共通_枠パネル_上余白">
+    <h2 class="レース結果_払戻見出し">払戻結果（100円あたり）</h2>
+    <div class="共通_表スクロール枠">
+        <table class="共通_データ表">
             <thead>
                 <tr>
-                    <th style="width: 120px;">券種</th>
+                    <th class="レース結果_券種列">券種</th>
                     <th>的中買い目</th>
-                    <th style="width: 160px;">払戻金</th>
-                    <th style="width: 120px;">倍率</th>
+                    <th class="レース結果_払戻金列">払戻金</th>
+                    <th class="レース結果_倍率列">倍率</th>
                 </tr>
             </thead>
             <tbody>
@@ -85,11 +101,11 @@
                     {% for item in row.明細一覧 %}
                     <tr>
                         {% if forloop.first %}
-                        <th rowspan="{{ row.明細一覧|length }}" style="background: #f3f2ee;">{{ row.券種名 }}</th>
+                        <th rowspan="{{ row.明細一覧|length }}">{{ row.券種名 }}</th>
                         {% endif %}
                         <td><strong>{{ item.買い目表示 }}</strong></td>
-                        <td class="オッズ列">{{ item.払戻額 }}円</td>
-                        <td class="補助情報列">{{ item.オッズ }}倍</td>
+                        <td class="共通_強調数値">{{ item.払戻額 }}円</td>
+                        <td class="共通_補助情報列">{{ item.オッズ }}倍</td>
                     </tr>
                     {% endfor %}
                 {% endfor %}

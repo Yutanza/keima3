@@ -3,13 +3,13 @@
 from django.contrib import messages
 from django.db import transaction
 from django.shortcuts import redirect, render
-from account.views import get_current_torokusha
+from account.views import get_現登録者
 from bank.models import 銀行
 
 
 def bank_index(request):
     """KRA銀行：残高・借入状況の表示"""
-    利用者_obj = get_current_torokusha(request)
+    利用者_obj = get_現登録者(request)
     口座_obj, _ = 銀行.objects.get_or_create(利用者=利用者_obj)
 
     return render(
@@ -28,7 +28,7 @@ def bank_trade(request):
     if request.method != "POST":
         return redirect("bank:index")
 
-    利用者_obj = get_current_torokusha(request)
+    利用者_obj = get_現登録者(request)
     口座_obj = 銀行.objects.select_for_update().get(利用者=利用者_obj)
     action_str = request.POST.get("action")
     金額_int = max(0, int(request.POST.get("amount", 0)))

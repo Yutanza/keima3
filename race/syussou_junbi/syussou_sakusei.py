@@ -125,7 +125,7 @@ def _select_天気(開催月: int) -> int:
 @transaction.atomic
 def 公催登録(開催年: int, 開催月: int, 開催日: int) -> list[レース]:
     """1. 指定日の公催24レース（統一条件・各15頭＝計360走）を一括編成・確定する"""
-    kra_owner, _ = 登録者.objects.get_or_create(id=0, defaults={"名前": "KRA公式"})
+    kra_owner, _ = 登録者.objects.get_or_create(id=0, defaults={"username":"kra_official","名前": "KRA公式"})
 
     # その日の全24レースで統一する条件を決定
     出走数 = 15

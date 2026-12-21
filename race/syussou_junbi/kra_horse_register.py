@@ -54,7 +54,7 @@ def KRA馬不足分登録(馬名生成器=generate_horse_name, 目標総数: int
 
     kra_owner, _ = 登録者.objects.get_or_create(
         id=0,
-        defaults={"名前": "KRA公式"},
+        defaults={"username":"kra_official","名前": "KRA公式"},
     )
 
     新規馬名_list: list[str] = []

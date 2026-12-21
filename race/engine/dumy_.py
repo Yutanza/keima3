@@ -12,7 +12,8 @@ import django
 
 django.setup()
 
-from race.models import 登録者, 馬, レース, レースTb
+from account.models import 登録者
+from race.models import 馬, レース, レースTb
 
 
 # 脚質ごとの基準曲線係数（序盤, 中盤, 終盤）

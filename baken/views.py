@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
-from account.views import get_current_torokusha
+from account.views import get_現登録者
 from baken.engine.kaime import save_馬券買目
 from baken.engine.protcol import 馬券購入規格
 from baken.models import 馬券購入履歴
@@ -31,7 +31,7 @@ from baken.engine.protcol import 払戻問合規格, 馬券購入規格
 def baken_entry(request, race_id: str):
     """馬券購入画面の表示およびカート確定保存"""
     race_obj = get_object_or_404(レース, レースID=race_id)
-    利用者_obj = get_current_torokusha(request)
+    利用者_obj = get_現登録者(request)
     口座_obj, _ = 銀行.objects.select_for_update().get_or_create(利用者=利用者_obj)
 
     if request.method == "POST":
@@ -92,7 +92,7 @@ def baken_entry(request, race_id: str):
 
 def baken_history(request):
     """現在の利用者の馬券購入履歴一覧（親テーブル単位）"""
-    利用者_obj = get_current_torokusha(request)
+    利用者_obj = get_現登録者(request)
     histories = (
         馬券購入履歴.objects.filter(購入者=利用者_obj)
         .select_related("レース")

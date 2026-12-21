@@ -3,7 +3,7 @@ from datetime import date
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
-from account.views import get_current_torokusha
+from account.views import get_現登録者
 from baken.engine.kaime import 払戻計算
 from baken.engine.kaisasae import 買支実行
 from baken.engine.seisan import build_的中問合規格_list, 払戻確定
@@ -102,7 +102,7 @@ def private_race_create(
         開催月=month,
         開催日=day,
         開催五分枠=slot,
-        開催者=get_current_torokusha(request),
+        開催者=get_現登録者(request),
         競馬場ID=track,
     )
     hour, minute = divmod(slot * 5, 60)

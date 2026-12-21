@@ -4,6 +4,6 @@ from account import views
 app_name = "account"
 
 urlpatterns = [
-    path("", views.account_mypage, name="mypage"),
-    path("switch/", views.account_switch, name="switch"),
+    path("", views.登録表示, name="mypage"),
+    path("switch/", views.登録切替, name="switch"),
 ]

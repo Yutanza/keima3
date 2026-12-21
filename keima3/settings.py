@@ -84,6 +84,8 @@ DATABASES = {
 }
 
 
+AUTH_USER_MODEL = "account.登録者"
+
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 

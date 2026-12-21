@@ -1,7 +1,8 @@
 from django.db import models
+from django.contrib.auth.models import AbstractUser
 
 # Create your models here.
-class 登録者(models.Model):
+class 登録者(AbstractUser):
     """利用者およびKRA公式口座（ID=0）を表すDB設計器"""
     名前 = models.CharField(max_length=100)
 

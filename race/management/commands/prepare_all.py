@@ -2,8 +2,6 @@ from race.syussou_junbi.kra_horse_register import *
 
 
 from django.core.management.base import BaseCommand
-import numpy as np
-import pandas as pd
 # 通常のDjangoアプリと同じ感覚でモデルや他ファイルをインポートできます
 
 

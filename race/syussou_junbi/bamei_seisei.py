@@ -6,14 +6,14 @@ from pathlib import Path
 import random
 
 # Django単体実行用の環境初期化
-BASE_DIR = Path(__file__).resolve().parents[2]
-if str(BASE_DIR) not in sys.path:
-    sys.path.insert(0, str(BASE_DIR))
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "keima3.settings")
+# BASE_DIR = Path(__file__).resolve().parents[2]
+# if str(BASE_DIR) not in sys.path:
+#     sys.path.insert(0, str(BASE_DIR))
+# os.environ.setdefault("DJANGO_SETTINGS_MODULE", "keima3.settings")
 
-import django
+# import django
 
-django.setup()
+# django.setup()
 # 実際のデータではここに6つの単語リストを流し込みます
 # WORD_01 = ["アイ", "アイイ"]
 # WORD_02 = ["アアイ", "アアカ"]
@@ -79,6 +79,6 @@ def generate_unique_names(count: int = 360) -> list[str]:
     return list(names)
 
 
-if __name__ == "__main__":
-    bamei_list=generate_unique_names()
-    print(bamei_list[:8])
+# if __name__ == "__main__":
+#     bamei_list=generate_unique_names()
+#     print(bamei_list[:8])

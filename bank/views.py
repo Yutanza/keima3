@@ -4,9 +4,11 @@ from django.contrib import messages
 from django.db import transaction
 from django.shortcuts import redirect, render
 from account.views import get_現登録者
+from django.contrib.auth.decorators import login_required
 from bank.models import 銀行
 
 
+@login_required
 def bank_index(request):
     """KRA銀行：残高・借入状況の表示"""
     利用者_obj = get_現登録者(request)
@@ -22,6 +24,7 @@ def bank_index(request):
     )
 
 
+@login_required
 @transaction.atomic
 def bank_trade(request):
     """借入および返済の実行"""

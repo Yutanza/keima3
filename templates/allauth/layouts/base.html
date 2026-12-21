@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block ページタイトル %}{% block head_title %}{% endblock head_title %} - KRA競馬システム{% endblock %}
+
+{% block 固有CSS %}
+{% block extra_head %}{% endblock extra_head %}
+{% endblock %}
+
+{% block メイン領域 %}
+<div class="共通_枠パネル">
+    {% block content %}{% endblock content %}
+</div>
+{% endblock %}
+
+{% block 固有JS %}
+{% block extra_body %}{% endblock extra_body %}
+{% endblock %}

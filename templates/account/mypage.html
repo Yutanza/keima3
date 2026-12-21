@@ -24,22 +24,6 @@
     </div>
 </div>
 
-<div class="共通_枠パネル 共通_枠パネル_下余白">
-    <h2 class="共通_パネル見出し">操作利用者の切り替え</h2>
-    <form method="post" action="{% url 'account:switch' %}" class="マイページ_切替フォーム">
-        {% csrf_token %}
-        <select name="torokusha_id" class="共通_入力欄">
-            {% for u in all_users %}
-                <option value="{{ u.id }}" {% if u.id == user_obj.id %}selected{% endif %}>
-                    {{ u.id }}: {{ u.名前 }}
-                </option>
-            {% endfor %}
-        </select>
-        <button type="submit" class="共通_ボタン 共通_ボタン_緑 マイページ_切替ボタン">
-            切替
-        </button>
-    </form>
-</div>
 
 <div class="共通_枠パネル 共通_枠パネル_余白狭">
     <h2 class="共通_パネル見出し">所有馬一覧（{{ horses|length }}頭）</h2>

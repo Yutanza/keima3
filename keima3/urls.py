@@ -25,4 +25,5 @@ urlpatterns = [
     path("baken/", include("baken.urls")),
     path("bank/", include("bank.urls")),
     path("account/", include("account.urls")),
+    path("accounts/", include("allauth.urls")),
 ]

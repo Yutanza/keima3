@@ -4,6 +4,8 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
 from account.views import get_現登録者
+from django.contrib.auth.decorators import login_required
+
 from baken.engine.kaime import save_馬券買目
 from baken.engine.protcol import 馬券購入規格
 from baken.models import 馬券購入履歴
@@ -26,7 +28,7 @@ from baken.engine.protcol import 払戻問合規格, 馬券購入規格
     {"券種コード": 8, "券種名": "3連単", "選択数": 3, "着順指定": True, "方式選択対象": True, "枠連対象": False},
 ]
 
-
+@login_required
 @transaction.atomic
 def baken_entry(request, race_id: str):
     """馬券購入画面の表示およびカート確定保存"""
@@ -89,7 +91,7 @@ def baken_entry(request, race_id: str):
         },
     )
 
-
+@login_required
 def baken_history(request):
     """現在の利用者の馬券購入履歴一覧（親テーブル単位）"""
     利用者_obj = get_現登録者(request)

@@ -15,6 +15,15 @@
     <a href="{% url 'baken:history' %}" class="{% if request.resolver_match.app_name == 'baken' %}状態_選択中{% endif %}">馬券履歴</a>
     <a href="{% url 'bank:index' %}" class="{% if request.resolver_match.app_name == 'bank' %}状態_選択中{% endif %}">KRA銀行</a>
     <a href="{% url 'account:mypage' %}" class="{% if request.resolver_match.app_name == 'account' %}状態_選択中{% endif %}">マイページ</a>
+    {% if user.is_authenticated %}
+        <form method="post" action="{% url 'account_logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit">ログアウト</button>
+        </form>
+    {% else %}
+        <a href="{% url 'account_login' %}">ログイン</a>
+        <a href="{% url 'account_signup' %}">新規登録</a>
+    {% endif %}
 </nav>
 
 <main class="共通_全体領域">

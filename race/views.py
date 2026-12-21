@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
 from account.views import get_現登録者
+from django.contrib.auth.decorators import login_required
 from baken.engine.kaime import 払戻計算
 from baken.engine.kaisasae import 買支実行
 from baken.engine.seisan import build_的中問合規格_list, 払戻確定
@@ -92,6 +93,7 @@ def private_race_slots(request, year: int, month: int, day: int, track_id: str):
     )
 
 
+from django.contrib.auth.decorators import login_required
 def private_race_create(
     request, year: int, month: int, day: int, slot: int, track_id: str
 ):

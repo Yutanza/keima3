@@ -41,6 +41,8 @@ INSTALLED_APPS = [
     'bank',
     'account',
     'baken',
+    'allauth',
+    'allauth.account',
 ]
 
 MIDDLEWARE = [
@@ -51,7 +53,25 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
 ]
+
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'allauth.account.auth_backends.AuthenticationBackend',
+]
+
+# django-allauth 設定（65系）
+ACCOUNT_LOGIN_METHODS = {'email'}
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
+ACCOUNT_EMAIL_VERIFICATION = 'mandatory'
+ACCOUNT_CONFIRM_EMAIL_ON_GET = True  # 確認URLクリック即完了（確認画面を挟むなら削除）
+ACCOUNT_SIGNUP_FORM_CLASS = 'account.forms.登録者SignupForm'
+
+LOGIN_REDIRECT_URL = 'account:mypage'
+ACCOUNT_LOGOUT_REDIRECT_URL = 'race:list'
+
+
 
 ROOT_URLCONF = 'keima3.urls'
 
@@ -84,7 +104,7 @@ DATABASES = {
 }
 
 
-AUTH_USER_MODEL = "account.登録者"
+AUTH_USER_MODEL = "keima_account.登録者"
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
@@ -131,7 +151,14 @@ STATICFILES_DIRS = [
 
 MAILERS = {
     'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS': {
+            'host': 'smtp.gmail.com',
+            # 'port': 465,
+            'use_tls': True,
+            'username': 'yutanza33@gmail.com',
+            'password': 'klyujnklifrscsls',
+        },
     },
 }
 

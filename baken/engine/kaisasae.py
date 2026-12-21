@@ -29,7 +29,7 @@ from race.models import レース, レースTb
 
 def get_買支登録者() -> 登録者:
     """システム用の買支アカウントを取得・生成する"""
-    obj, _ = 登録者.objects.get_or_create(id=9999, defaults={"名前": "AIマーケットメイカー"})
+    obj, _ = 登録者.objects.get_or_create(id=9999, defaults={"username": "ai_market_maker","名前": "AIマーケットメイカー"})
     return obj
 
 

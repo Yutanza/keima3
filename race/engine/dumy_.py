@@ -90,7 +90,7 @@ DUMMY_RACES = [
 
 
 def seed_dummy_races() -> list[str]:
-    kra, _ = 登録者.objects.get_or_create(id=0, defaults={"名前": "KRA公式"})
+    kra, _ = 登録者.objects.get_or_create(id=0, defaults={"username": "kra_official","名前": "KRA公式"})
     created_race_ids: list[str] = []
 
     for r_data in DUMMY_RACES:

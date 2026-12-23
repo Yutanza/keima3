@@ -2,7 +2,7 @@ from django.db import models
 from account.models import 登録者
 from race.models import レース
 
-設定控除率: float = 0.8
+設定払戻率: float = 0.8
 
 券種名_dict: dict[int, str] = {
     1: "単勝",
@@ -39,7 +39,6 @@ class 方式選択肢(models.TextChoices):
     フォーメーション = "formation", "通常／フォーメーション"
     ながし = "nagashi", "ながし"
     ボックス = "box", "ボックス"
-
 
 class 精算状態選択肢(models.TextChoices):
     未確定 = "未確定", "未確定"

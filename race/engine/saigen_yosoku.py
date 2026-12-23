@@ -29,12 +29,12 @@ from race.engine.protcol import (
 )
 
 from race.engine.yosoku import 予測器
-from baken.models import 設定控除率
+from baken.models import 設定払戻率
 
 @dataclass(frozen=True)
 class レース再現設定:
     """各種係数および学習モデルが要求する特徴量列を管理する設定クラス"""
-    控除率掛け目: float = 設定控除率
+    払戻率掛け目: float = 設定払戻率
     偏差値下限: float = 1.0
     上位タイム圧縮乗数: float = 0.5
     下位タイム拡大掛け目: float = 1.35
@@ -218,7 +218,7 @@ class レース再現器:
         生オッズ = np.exp(((100.0 - df["期待実力予測"].clip(1.0, 100.0)) / 99.0) * np.log(200.0))
         仮支持率 = 1.0 / 生オッズ
         AI支持率 = 仮支持率 / 仮支持率.sum()
-        df["AIオッズ"] = (self.設定.控除率掛け目 / AI支持率).clip(lower=1.1).round(1)
+        df["AIオッズ"] = (self.設定.払戻率掛け目 / AI支持率).clip(lower=1.1).round(1)
 
         総区間数_N = int(df["コーナー数"].max()) + 1
 

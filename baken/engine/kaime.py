@@ -3,7 +3,7 @@ from django.db import transaction
 from baken.engine.protcol import 払戻問合規格, 馬券購入規格
 from baken.models import 馬券購入
 from baken.models import 馬券購入履歴 
-from baken.models import 設定控除率
+from baken.models import 設定払戻率
 from race.engine.saigen_yosoku import レース再現設定
 from race.models import レース
 
@@ -70,21 +70,21 @@ def 払戻計算(spec: 払戻問合規格) -> list[int]:
         買い目別購入額_dict[key] = 買い目別購入額_dict.get(key, 0) + 購入額
         総票計 += 購入額
 
-    控除率掛け目 = 設定控除率
+    払戻率掛け目 = 設定払戻率
 
     # 単一的中券種（単勝・枠連・馬連・馬単・3連複・3連単）
     if spec.券種 not in (券種_複勝, 券種_ワイド):
         結果_list: list[int] = []
         for 買い目 in 原子買目_list:
             的中購入額 = max(買い目別購入額_dict.get(tuple(買い目), 0), 100)
-            オッズ = max(1.1, round((総票計 * 控除率掛け目) / 的中購入額, 1))
+            オッズ = max(1.1, round((総票計 * 払戻率掛け目) / 的中購入額, 1))
             結果_list.append(int(round(spec.単価 * オッズ)))
         return 結果_list
 
     # 複数的中券種（複勝・ワイド）：発走後は確定した的中買い目群から配分、発走前は想定的中数で概算
     if race_obj.状態 == レース.状態選択肢.終了:
         的中総購入額 = sum(買い目別購入額_dict.get(tuple(k), 0) for k in 原子買目_list)
-        残余票計 = max(0.0, 総票計 * 控除率掛け目 - 的中総購入額)
+        残余票計 = max(0.0, 総票計 * 払戻率掛け目 - 的中総購入額)
         均等配分原資 = 残余票計 / len(原子買目_list)
         結果_list = []
         for 買い目 in 原子買目_list:
@@ -97,7 +97,7 @@ def 払戻計算(spec: 払戻問合規格) -> list[int]:
     結果_list = []
     for 買い目 in 原子買目_list:
         生購入額 = 買い目別購入額_dict.get(tuple(買い目), 0)
-        残余票計 = max(0.0, 総票計 * 控除率掛け目 - 生購入額 * 想定的中数)
+        残余票計 = max(0.0, 総票計 * 払戻率掛け目 - 生購入額 * 想定的中数)
         均等配分原資 = 残余票計 / 想定的中数
         オッズ = max(1.1, round(1.0 + (均等配分原資 / max(生購入額, 100)), 1))
         結果_list.append(int(round(spec.単価 * オッズ)))

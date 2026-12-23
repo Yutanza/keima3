@@ -94,6 +94,7 @@ def private_race_slots(request, year: int, month: int, day: int, track_id: str):
 
 
 from django.contrib.auth.decorators import login_required
+@login_required
 def private_race_create(
     request, year: int, month: int, day: int, slot: int, track_id: str
 ):

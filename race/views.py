@@ -13,7 +13,7 @@ from race.engine.race_run import レース結果確定保存
 from race.engine.saigen_yosoku import レース統計計算機
 from race.forms import レース枠検索Form, 私催レース編集Form
 from race.models import レース, レースTb, 馬
-from race.syussou_junbi.syussou_sakusei import 私催作成
+from race.syussou_junbi.syussou_sakusei import 出走確定, 私催作成, 私催出走登録
 
 
 def race_list_create(request):
@@ -153,10 +153,64 @@ def private_race_create(
     return render(request, "race/private_race_form.html", context)
 
 
+def race_entry(request, race_id: str):
+    """出走募集中レースの出走馬一覧・出走登録ページ"""
+    race_obj = get_object_or_404(レース.objects.select_related("開催者"), レースID=race_id)
+    entries = list(
+        レースTb.objects.filter(レース=race_obj)
+        .select_related("馬", "馬__馬主")
+        .order_by("馬番")
+    )
+
+    if request.method == "POST":
+        if not request.user.is_authenticated:
+            return redirect("account_login")
+        horse_obj = get_object_or_404(
+            馬, 馬_id=request.POST.get("horse_id"), 馬主=get_現登録者(request)
+        )
+        私催出走登録(race_id, horse_obj)
+        messages.success(request, f"{horse_obj.馬名} を出走登録しました。")
+        return redirect("race:entry", race_id=race_id)
+
+    登録済馬id_list = [e.馬_id for e in entries]
+    my_horses = (
+        get_現登録者(request).所有馬一覧.exclude(馬_id__in=登録済馬id_list)
+        if request.user.is_authenticated
+        else 馬.objects.none()
+    )
+
+    return render(
+        request,
+        "race/race_entry.html",
+        {
+            "race": race_obj,
+            "entries": entries,
+            "my_horses": my_horses,
+            "is_organizer": request.user.is_authenticated
+            and request.user.id == race_obj.開催者_id,
+        },
+    )
+
+
+@login_required
+def race_confirm(request, race_id: str):
+    """開催者による自動出走確定（不足枠補充・枠番付与・事前予測・買支）"""
+    if request.method == "POST":
+        race_obj = get_object_or_404(レース, レースID=race_id)
+        if race_obj.開催者_id == get_現登録者(request).id:
+            出走確定(race_id)
+            messages.success(request, "出走馬が確定し、投票受付を開始しました。")
+            return redirect("baken:entry", race_id=race_id)
+    return redirect("race:entry", race_id=race_id)
+
+
+@login_required
 def race_run(request, race_id: str):
     """確定済みレースの発走（未買支なら買支・結果確定・馬券精算）"""
     if request.method == "POST":
         race_obj = get_object_or_404(レース, レースID=race_id)
+        if race_obj.開催者_id != get_現登録者(request).id:
+            return redirect("baken:entry", race_id=race_id)
         if not 馬券購入履歴.objects.filter(レース=race_obj, 購入者_id=9999).exists():
             買支実行(race_id)
         レース結果確定保存(race_id)

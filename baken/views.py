@@ -88,6 +88,7 @@ def baken_entry(request, race_id: str):
             "bank_obj": 口座_obj,
             "ticket_types": 券種定義_LIST,
             "horses_json": horses_json,
+            "is_organizer": 利用者_obj.id == race_obj.開催者_id,
         },
     )
 

@@ -15,6 +15,8 @@ urlpatterns = [
         views.private_race_create,
         name="private_create",
     ),
+    path("<str:race_id>/entry/", views.race_entry, name="entry"),
+    path("<str:race_id>/confirm/", views.race_confirm, name="confirm"),
     path("<str:race_id>/run/", views.race_run, name="run"),
     path("<str:race_id>/result/", views.race_result, name="result"),
     path("horse/<str:horse_id>/", views.horse_detail, name="horse_detail"),

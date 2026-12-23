@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block ページタイトル %}{{ race.レース名 }} - 出走登録{% endblock %}
+
+{% block 固有CSS %}
+<style>
+    .出走登録_フォーム {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 12px;
+    }
+</style>
+{% endblock %}
+
+{% block メイン領域 %}
+<div class="共通_戻るリンク領域">
+    <a href="{% url 'race:list' %}">← レース一覧へ戻る</a>
+</div>
+
+<div class="共通_見出し枠 共通_見出し枠_横並び">
+    <div>
+        <h1>{{ race.レース名 }}</h1>
+        <div class="共通_条件表示">
+            {{ race.get_レース種別_display }} {{ race.距離 }}m（{{ race.get_周回方向_display }}・{{ race.コーナー数 }}コーナー）
+            ｜ 天候：{{ race.get_天気_display }}
+            ｜ 馬場：{{ race.get_馬場_display }}
+            ｜ 開催者：{{ race.開催者.名前 }}
+            ｜ 登録数：{{ entries|length }}/{{ race.出走数 }}頭
+            ｜ 状態：{{ race.状態 }}
+        </div>
+    </div>
+
+    <div>
+        {% if race.状態 == "出走募集中" %}
+            {% if is_organizer %}
+                <form method="post" action="{% url 'race:confirm' race.レースID %}">
+                    {% csrf_token %}
+                    <button type="submit" class="共通_ボタン 共通_ボタン_赤">
+                        自動出走確定
+                    </button>
+                </form>
+            {% endif %}
+        {% elif race.状態 == "投票受付中" %}
+            <a href="{% url 'baken:entry' race.レースID %}" class="共通_強調リンク">馬券購入ページへ →</a>
+        {% elif race.状態 == "終了" %}
+            <a href="{% url 'race:result' race.レースID %}" class="共通_強調リンク">レース結果を見る →</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if race.状態 == "出走募集中" %}
+<div class="共通_枠パネル 共通_枠パネル_下余白">
+    <h2 class="共通_パネル見出し">所有馬を出走登録</h2>
+
+    {% if entries|length >= race.出走数 %}
+        <div class="共通_条件表示">出走枠は満員です。</div>
+    {% elif not user.is_authenticated %}
+        <div class="共通_条件表示">
+            出走登録するには <a href="{% url 'account_login' %}" class="共通_強調リンク">ログイン</a> してください。
+        </div>
+    {% elif my_horses %}
+        <form method="post" class="出走登録_フォーム">
+            {% csrf_token %}
+            <div class="共通_入力項目">
+                <label for="horse_id">出走させる馬</label>
+                <select id="horse_id" name="horse_id">
+                    {% for h in my_horses %}
+                        <option value="{{ h.馬_id }}">{{ h.馬名 }}（{{ h.get_性別_display }}{{ h.年齢 }}）</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="共通_ボタン 共通_ボタン_緑">出走登録</button>
+        </form>
+    {% else %}
+        <div class="共通_条件表示">出走登録できる所有馬がありません。</div>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="共通_枠パネル 共通_枠パネル_余白狭">
+    <h2 class="共通_パネル見出し">登録済みの出走予定馬（{{ entries|length }} / {{ race.出走数 }}頭）</h2>
+    <div class="共通_表スクロール枠">
+        <table class="共通_データ表">
+            <thead>
+                <tr>
+                    <th>仮番</th>
+                    <th>馬名</th>
+                    <th>性齢</th>
+                    <th>斤量</th>
+                    <th>馬体重</th>
+                    <th>馬主</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in entries %}
+                <tr>
+                    <td>{{ row.馬番 }}</td>
+                    <td class="共通_左寄せ">
+                        <a href="{% url 'race:horse_detail' row.馬.馬_id %}" class="共通_強調リンク">
+                            {{ row.馬.馬名 }}
+                        </a>
+                    </td>
+                    <td class="共通_補助情報列">{{ row.馬.get_性別_display }}{{ row.馬.年齢 }}</td>
+                    <td class="共通_補助情報列">{{ row.斤量 }}</td>
+                    <td class="共通_補助情報列">{{ row.馬体重|floatformat:0 }}kg</td>
+                    <td class="共通_補助情報列">{{ row.馬.馬主.名前 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">まだ出走登録されている馬はいません。</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

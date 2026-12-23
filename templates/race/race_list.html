@@ -79,16 +79,28 @@
                 {% for r in races %}
                 <tr>
                     <td>{{ r.レースID }}</td>
-                    <td class="共通_左寄せ">{{ r.レース名 }}</td>
+                    <td class="共通_左寄せ">
+                        {% if r.状態 == "出走募集中" %}
+                            <a href="{% url 'race:entry' r.レースID %}" class="共通_強調リンク">{{ r.レース名 }}</a>
+                        {% elif r.状態 == "投票受付中" %}
+                            <a href="{% url 'baken:entry' r.レースID %}" class="共通_強調リンク">{{ r.レース名 }}</a>
+                        {% elif r.状態 == "終了" %}
+                            <a href="{% url 'race:result' r.レースID %}" class="共通_強調リンク">{{ r.レース名 }}</a>
+                        {% else %}
+                            {{ r.レース名 }}
+                        {% endif %}
+                    </td>
                     <td>{{ r.get_レース種別_display }} {{ r.距離 }}m（{{ r.get_周回方向_display }}）</td>
                     <td>{{ r.get_天気_display }} / {{ r.get_馬場_display }}</td>
                     <td>{{ r.出走数 }}頭</td>
                     <td>{{ r.状態 }}</td>
                     <td>
-                        {% if r.状態 == "終了" %}
-                            <a href="{% url 'race:result' r.レースID %}">結果・オッズを見る</a>
-                        {% else %}
+                        {% if r.状態 == "出走募集中" %}
+                            <a href="{% url 'race:entry' r.レースID %}">出走登録へ</a>
+                        {% elif r.状態 == "投票受付中" %}
                             <a href="{% url 'baken:entry' r.レースID %}">馬券購入・発走へ</a>
+                        {% elif r.状態 == "終了" %}
+                            <a href="{% url 'race:result' r.レースID %}">結果・オッズを見る</a>
                         {% endif %}
                     </td>
                 </tr>

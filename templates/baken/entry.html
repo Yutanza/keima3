@@ -21,12 +21,14 @@
 
     <div>
         {% if race.状態 == "投票受付中" %}
-            <form method="post" action="{% url 'race:run' race.レースID %}">
-                {% csrf_token %}
-                <button type="submit" class="共通_ボタン 共通_ボタン_赤 馬券購入_発走ボタン">
-                    締切・レース発走！
-                </button>
-            </form>
+            {% if is_organizer %}
+                <form method="post" action="{% url 'race:run' race.レースID %}">
+                    {% csrf_token %}
+                    <button type="submit" class="共通_ボタン 共通_ボタン_赤 馬券購入_発走ボタン">
+                        締切・レース発走！
+                    </button>
+                </form>
+            {% endif %}
         {% else %}
             <a href="{% url 'race:result' race.レースID %}">レース結果を見る →</a>
         {% endif %}

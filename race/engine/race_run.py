@@ -8,6 +8,8 @@ from race.engine.saigen_yosoku import (
     レース再現器,
 )
 
+from bank.trade import 振込操作
+
 
 def build_予測入力規格(race: レース, 出走_list: list[レースTb]) -> tuple[レース入力規格, 技能値入力規格]:
     race_id_int = int(race.レースID)
@@ -40,6 +42,34 @@ def build_予測入力規格(race: レース, 出走_list: list[レースTb]) ->
         出走前曲線係数_終盤=[e.馬.出走前曲線係数_終盤 for e in 出走_list],
     )
     return レース_spec, 技能値_spec
+
+
+
+
+@transaction.atomic
+def 賞金確定(レース_id_str: str) -> None:
+    """終了済みレースの1〜5着賞金を馬主の口座へ振り込む"""
+    race = レース.objects.get(レースID=レース_id_str)
+    着順賞金_list = [
+        race.一着賞金,
+        race.二着賞金,
+        race.三着賞金,
+        race.四着賞金,
+        race.五着賞金,
+    ]
+    上位_list = (
+        レースTb.objects.filter(レース=race, 予想着順__range=(1, 5))
+        .select_related("馬", "馬__馬主")
+        .order_by("予想着順", "馬番")
+    )
+
+    for entry in 上位_list:
+        if entry.馬.馬主_id == 0:
+            continue
+        if entry.馬.馬主_id ==race.開催者_id:
+            continue
+        賞金_int = 着順賞金_list[entry.予想着順 - 1]
+        振込操作(賞金_int, entry.馬.馬主)
 
 
 @transaction.atomic

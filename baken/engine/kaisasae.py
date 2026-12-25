@@ -15,6 +15,8 @@ from baken.engine.kaime import (
 from baken.engine.protcol import 馬券購入規格
 from race.models import レース, レースTb
 
+# from bank
+
 買支予算設定_dict: dict[int, int] = {
     券種_単勝: 14000,
     券種_複勝: 14000,
@@ -58,3 +60,5 @@ def 買支実行(レース_id_str: str) -> None:
         点数 = len(規格.原子馬券買目_list())
         規格.単価 = (購入総額 // 点数 // 100) * 100
         save_馬券買目(規格)
+
+        

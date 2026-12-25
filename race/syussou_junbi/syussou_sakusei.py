@@ -6,6 +6,7 @@ from baken.engine.kaisasae import 買支実行
 from race.engine.race_run import レース事前予測保存
 from race.models import レース, レースTb, 馬
 from race.syussou_junbi.protcol import 開催規格, 出走規格
+from bank.trade import 引落操作
 
 from dataclasses import replace
 
@@ -182,6 +183,24 @@ def 公催登録(開催年: int, 開催月: int, 開催日: int) -> list[レー�
 
 
 
+
+
+# ファイル先頭の読込部分へ追記
+
+
+
+def 開催引落(race: レース) -> None:
+    """私催レース作成時に1〜5着の賞金合計を開催者の口座から引き落とす"""
+    賞金合計_int = (
+        race.一着賞金
+        + race.二着賞金
+        + race.三着賞金
+        + race.四着賞金
+        + race.五着賞金
+    )
+    引落操作(賞金合計_int, race.開催者)
+
+
 class 私催作成:
     編集可索引名=["レース名","レース種別","距離","天気","周回方向","出走数","一着賞金","二着賞金","三着賞金","四着賞金","五着賞金"]
     def __init__(self,開催年:int,開催月:int,開催日:int,開催五分枠:int,開催者:登録者,競馬場ID:レース.競馬場選択肢):
@@ -205,6 +224,7 @@ class 私催作成:
         self.規格=replace(self.規格,コーナー数=None,**編集用_dict)
         race,didCreate=レース開催登録(self.規格)
         if didCreate:
+            開催引落(race)
             #開催費、賞金を天引きする処理(Account機能内に実装?)
             #開催引落(race)
             pass

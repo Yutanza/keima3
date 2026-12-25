@@ -9,7 +9,7 @@ from baken.engine.kaime import 払戻計算
 from baken.engine.kaisasae import 買支実行
 from baken.engine.seisan import build_的中問合規格_list, 払戻確定
 from baken.models import 馬券購入履歴, 券種名_dict
-from race.engine.race_run import レース結果確定保存
+from race.engine.race_run import レース結果確定保存,賞金確定
 from race.engine.saigen_yosoku import レース統計計算機
 from race.forms import レース枠検索Form, 私催レース編集Form
 from race.models import レース, レースTb, 馬
@@ -215,6 +215,7 @@ def race_run(request, race_id: str):
             買支実行(race_id)
         レース結果確定保存(race_id)
         払戻確定(race_id)
+        賞金確定(race_id)
         messages.success(request, "レースが終了し、着順と払戻が確定しました。")
     return redirect("race:result", race_id=race_id)
 

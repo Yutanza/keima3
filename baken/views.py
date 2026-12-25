@@ -16,6 +16,7 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from baken.engine.kaime import save_馬券買目, 払戻計算
 from baken.engine.protcol import 払戻問合規格, 馬券購入規格
+from bank.trade import error_残高不足, 引落操作
 
 券種定義_LIST = [
     {"券種コード": 1, "券種名": "単勝", "選択数": 1, "着順指定": True, "方式選択対象": False, "枠連対象": False},
@@ -42,30 +43,32 @@ def 馬券出走表(request, race_id: str):
             return redirect("baken:entry", race_id=race_id)
 
         cart_list = json.loads(request.POST.get("cart_data", "[]"))
+        規格_list :list[馬券購入規格] = []
         総点数_int = 0
         合計購入額_int = 0
 
         for item in cart_list:
-            履歴_obj = save_馬券買目(
-                馬券購入規格(
-                    購入者=利用者_obj,
-                    レースID=race_id,
-                    券種=int(item["券種コード"]),
-                    方式=str(item["方式コード"]),
-                    選択番号=[[int(n) for n in col] for col in item["選択番号"]],
-                    単価=int(item["単価"]),
-                )
+            規格=馬券購入規格(
+                購入者=利用者_obj,
+                レースID=race_id,
+                券種=int(item["券種コード"]),
+                方式=str(item["方式コード"]),
+                選択番号=[[int(n) for n in col] for col in item["選択番号"]],
+                単価=int(item["単価"]),
             )
-            総点数_int += 履歴_obj.点数
-            合計購入額_int += 履歴_obj.合計購入額
+            点数 = len(規格.原子馬券買目_list())
+            規格_list.append(規格)
+            総点数_int += 点数
+            合計購入額_int += 点数 * 規格.単価
 
-        if 合計購入額_int > 口座_obj.保有額:
-            transaction.set_rollback(True)
-            messages.error(request, "口座の保有額が不足しています。")
+        try:
+            引落操作(合計購入額_int, 利用者_obj)
+        except error_残高不足 as e:
+            messages.error(request, str(e))
             return redirect("baken:entry", race_id=race_id)
 
-        口座_obj.保有額 -= 合計購入額_int
-        口座_obj.save(update_fields=["保有額"])
+        for 規格 in 規格_list:
+            save_馬券買目(規格)
         messages.success(request, f"{総点数_int}点（合計 {合計購入額_int:,}円）の馬券を購入しました。")
         return redirect("baken:entry", race_id=race_id)
 

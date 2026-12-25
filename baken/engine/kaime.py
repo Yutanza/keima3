@@ -26,7 +26,7 @@ def save_馬券買目(spec: 馬券購入規格) -> 馬券購入履歴:
     合計購入額 = 点数 * spec.単価
 
     履歴_obj = 馬券購入履歴.objects.create(
-        購入者_id=spec.購入者_id,
+        購入者=spec.購入者,
         レース=race_obj,
         券種=spec.券種,
         方式=spec.方式,
@@ -39,7 +39,7 @@ def save_馬券買目(spec: 馬券購入規格) -> 馬券購入履歴:
     原子馬券_list = [
         馬券購入(
             購入履歴=履歴_obj,
-            購入者_id=spec.購入者_id,
+            購入者=spec.購入者,
             レース=race_obj,
             券種=spec.券種,
             買い目=買い目,

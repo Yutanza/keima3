@@ -1,6 +1,6 @@
 import json
-from django.contrib import messages
-from django.db import transaction
+from django.contrib import messages 
+from django.db import transaction 
 from django.shortcuts import get_object_or_404, redirect, render
 
 from account.views import get_現登録者
@@ -30,7 +30,7 @@ from baken.engine.protcol import 払戻問合規格, 馬券購入規格
 
 @login_required
 @transaction.atomic
-def baken_entry(request, race_id: str):
+def 馬券出走表(request, race_id: str):
     """馬券購入画面の表示およびカート確定保存"""
     race_obj = get_object_or_404(レース, レースID=race_id)
     利用者_obj = get_現登録者(request)
@@ -48,7 +48,7 @@ def baken_entry(request, race_id: str):
         for item in cart_list:
             履歴_obj = save_馬券買目(
                 馬券購入規格(
-                    購入者_id=利用者_obj.id,
+                    購入者=利用者_obj,
                     レースID=race_id,
                     券種=int(item["券種コード"]),
                     方式=str(item["方式コード"]),
@@ -93,7 +93,7 @@ def baken_entry(request, race_id: str):
     )
 
 @login_required
-def baken_history(request):
+def 馬券履歴(request):
     """現在の利用者の馬券購入履歴一覧（親テーブル単位）"""
     利用者_obj = get_現登録者(request)
     histories = (
@@ -114,7 +114,7 @@ def baken_history(request):
 
 
 @require_POST
-def baken_odds_preview(request, race_id: str):
+def 買目払戻倍率(request, race_id: str):
     """買目かご追加時の現在払戻倍率（単点: oo倍 / 複数点: oo~xx倍）を返す"""
     payload = json.loads(request.body.decode("utf-8"))
     単価 = max(100, int(payload.get("単価", 100)))

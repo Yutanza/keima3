@@ -3,6 +3,7 @@ import itertools
 from typing import Any
 
 from baken.models import 馬券購入履歴 as bk
+from account.models import 登録者
 
 # 券種コード: (選択頭数, 着順指定の有無)
 券種ルール_dict: dict[int, tuple[int, bool]] = {
@@ -73,7 +74,7 @@ class 買目規格:
 class 馬券購入規格(買目規格):
     """1投票（1券種・1方式）分の購入要求を運ぶ規格"""
 
-    購入者_id: int = 0
+    購入者: 登録者 | None = None
     レースID: str = ""
 
 

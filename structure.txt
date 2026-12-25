@@ -186,7 +186,8 @@
         ├── horse_detail.html
         ├── private_race_form.html
         ├── private_race_slots.html
+        ├── race_entry.html
         ├── race_list.html
         └── result.html
 
-42 directories, 148 files
+42 directories, 149 files

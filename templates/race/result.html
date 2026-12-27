@@ -55,7 +55,7 @@
                     <th>区間通過順</th>
                     <th>タイム</th>
                     <th>着差</th>
-                    <th>AIオッズ</th>
+                    <th>単勝オッズ</th>
                 </tr>
             </thead>
             <tbody>
@@ -73,9 +73,9 @@
                     <td class="共通_補助情報列">{{ row.斤量 }}</td>
                     <td class="共通_補助情報列">{{ row.馬体重|floatformat:0 }}kg</td>
                     <td class="共通_補助情報列">{{ row.区間別着順|join:" → " }}</td>
-                    <td><strong>{{ row.予測タイム }}</strong></td>
+                    <td><strong>{{ row.タイム }}</strong></td>
                     <td>{{ row.着差 }}</td>
-                    <td class="共通_強調数値">{{ row.AIオッズ }}</td>
+                    <td class="共通_強調数値">{{ row.単勝オッズ }}</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -85,7 +85,7 @@
 
 {% if payout_rows %}
 <div class="共通_枠パネル 共通_枠パネル_余白狭 共通_枠パネル_上余白">
-    <h2 class="レース結果_払戻見出し">払戻結果（100円あたり）</h2>
+    <h2 class="レース結果_払戻見出し">払戻結果</h2>
     <div class="共通_表スクロール枠">
         <table class="共通_データ表">
             <thead>

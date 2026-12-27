@@ -14,7 +14,7 @@ from race.models import レース, レースTb
 
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
-from baken.engine.kaime import save_馬券買目, 払戻計算
+from baken.engine.kaime import save_馬券買目, 払戻計算,券種_単勝
 from baken.engine.protcol import 払戻問合規格, 馬券購入規格
 from bank.trade import error_残高不足, 引落操作
 
@@ -77,6 +77,21 @@ def 馬券出走表(request, race_id: str):
         .select_related("馬")
         .order_by("馬番")
     )
+
+    問合規格 = 払戻問合規格(
+        レースID=race_id,
+        券種=券種_単勝,
+        方式="single",
+        選択番号=[[e.馬番 for e in entries]],
+        単価=100,
+    )
+    単勝払戻額_dict = {
+        買い目[0]: 払戻額
+        for 買い目, 払戻額 in zip(問合規格.原子馬券買目_list(), 払戻計算(問合規格))
+    }
+    for e in entries:
+        e.単勝オッズ = 単勝払戻額_dict[e.馬番]/100
+
     horses_json = [
         {"馬番": e.馬番, "枠": e.枠, "馬名": e.馬.馬名}
         for e in entries

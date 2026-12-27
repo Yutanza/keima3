@@ -159,7 +159,7 @@ export class 馬券購入画面描画 {
                 <th class="共通_補助情報列">斤量</th>
                 <th class="共通_補助情報列">脚質</th>
                 ${選択列_HTML}
-                <th>単勝予想</th>
+                <th>単勝オッズ</th>
                 <th>人気</th>
             </tr>
         `;

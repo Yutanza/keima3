@@ -5,7 +5,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from account.views import get_現登録者
 from django.contrib.auth.decorators import login_required
-from baken.engine.kaime import 払戻計算
+from baken.engine.kaime import 払戻計算, 券種_単勝
+from baken.engine.protcol import 払戻問合規格
 from baken.engine.kaisasae import 買支実行
 from baken.engine.seisan import build_的中問合規格_list, 払戻確定
 from baken.models import 馬券購入履歴, 券種名_dict
@@ -228,6 +229,20 @@ def race_result(request, race_id: str):
         .select_related("馬")
         .order_by("予想着順", "馬番")
     )
+
+    問合規格 = 払戻問合規格(
+        レースID=race_id,
+        券種=券種_単勝,
+        方式="single",
+        選択番号=[[e.馬番 for e in entries]],
+        単価=100,
+    )
+    単勝払戻額_dict = {
+        買い目[0]: 払戻額
+        for 買い目, 払戻額 in zip(問合規格.原子馬券買目_list(), 払戻計算(問合規格))
+    }
+    for e in entries:
+        e.単勝オッズ = 単勝払戻額_dict[e.馬番]/100
 
     payout_rows = []
     if race_obj.状態 == レース.状態選択肢.終了 and len(entries) >= 3:

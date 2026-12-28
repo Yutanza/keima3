@@ -194,7 +194,7 @@ def race_entry(request, race_id: str):
 
 
 @login_required
-def race_confirm(request, race_id: str):
+def レース自動出走確定(request, race_id: str):
     """開催者による自動出走確定（不足枠補充・枠番付与・事前予測・買支）"""
     if request.method == "POST":
         race_obj = get_object_or_404(レース, レースID=race_id)
@@ -230,7 +230,7 @@ def race_result(request, race_id: str):
         .order_by("予想着順", "馬番")
     )
 
-    問合規格 = 払戻問合規格(
+    単勝問合規格 = 払戻問合規格(
         レースID=race_id,
         券種=券種_単勝,
         方式="single",
@@ -239,7 +239,7 @@ def race_result(request, race_id: str):
     )
     単勝払戻額_dict = {
         買い目[0]: 払戻額
-        for 買い目, 払戻額 in zip(問合規格.原子馬券買目_list(), 払戻計算(問合規格))
+        for 買い目, 払戻額 in zip(単勝問合規格.原子馬券買目_list(), 払戻計算(単勝問合規格))
     }
     for e in entries:
         e.単勝オッズ = 単勝払戻額_dict[e.馬番]/100

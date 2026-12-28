@@ -187,7 +187,7 @@ def 公催登録(開催年: int, 開催月: int, 開催日: int) -> list[レー�
 
 # ファイル先頭の読込部分へ追記
 
-
+規定開催費=20000
 
 def 開催引落(race: レース) -> None:
     """私催レース作成時に1〜5着の賞金合計を開催者の口座から引き落とす"""
@@ -198,7 +198,8 @@ def 開催引落(race: レース) -> None:
         + race.四着賞金
         + race.五着賞金
     )
-    引落操作(賞金合計_int, race.開催者)
+    引落額=賞金合計_int+規定開催費
+    引落操作(引落額, race.開催者)
 
 
 class 私催作成:
@@ -225,8 +226,6 @@ class 私催作成:
         race,didCreate=レース開催登録(self.規格)
         if didCreate:
             開催引落(race)
-            #開催費、賞金を天引きする処理(Account機能内に実装?)
-            #開催引落(race)
             pass
 
         return race,didCreate

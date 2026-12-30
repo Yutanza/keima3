@@ -8,13 +8,13 @@ from django.contrib.auth.decorators import login_required
 from baken.engine.kaime import 払戻計算, 券種_単勝
 from baken.engine.protcol import 払戻問合規格
 from baken.engine.kaisasae import 買支実行
-from baken.engine.seisan import build_的中問合規格_list, 払戻確定
+from baken.engine.seisan import 払戻確定,私催払戻確定
 from baken.models import 馬券購入履歴, 券種名_dict
 from race.engine.race_run import レース結果確定保存,賞金確定
 from race.engine.saigen_yosoku import レース統計計算機
 from race.forms import レース枠検索Form, 私催レース編集Form
 from race.models import レース, レースTb, 馬
-from race.syussou_junbi.syussou_sakusei import 出走確定, 私催作成, 私催出走登録
+from race.syussou_junbi.syussou_sakusei import error_出走上限超過, 出走確定, 私催作成, 私催出走登録
 
 
 def race_list_create(request):
@@ -169,8 +169,11 @@ def race_entry(request, race_id: str):
         horse_obj = get_object_or_404(
             馬, 馬_id=request.POST.get("horse_id"), 馬主=get_現登録者(request)
         )
-        私催出走登録(race_id, horse_obj)
-        messages.success(request, f"{horse_obj.馬名} を出走登録しました。")
+        try:
+            私催出走登録(race_id, horse_obj)
+            messages.success(request, f"{horse_obj.馬名} を出走登録しました。")
+        except error_出走上限超過 as e:
+            messages.error(request, str(e))
         return redirect("race:entry", race_id=race_id)
 
     登録済馬id_list = [e.馬_id for e in entries]
@@ -215,7 +218,10 @@ def race_run(request, race_id: str):
         if not 馬券購入履歴.objects.filter(レース=race_obj, 購入者_id=9999).exists():
             買支実行(race_id)
         レース結果確定保存(race_id)
-        払戻確定(race_id)
+        if race_obj.開催者_id == 0:
+            払戻確定(race_id).確定()
+        else:
+            私催払戻確定(race_id).確定()
         賞金確定(race_id)
         messages.success(request, "レースが終了し、着順と払戻が確定しました。")
     return redirect("race:result", race_id=race_id)
@@ -246,7 +252,7 @@ def race_result(request, race_id: str):
 
     payout_rows = []
     if race_obj.状態 == レース.状態選択肢.終了 and len(entries) >= 3:
-        for 問合規格 in build_的中問合規格_list(race_id, entries):
+        for 問合規格 in 払戻確定.build_的中問合規格_list(race_id, entries):
             買い目_list = 問合規格.原子馬券買目_list()
             払戻額_list = 払戻計算(問合規格)
             区切り = " → " if 問合規格.券種 in (1, 6, 8) else " - "

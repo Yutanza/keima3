@@ -75,6 +75,7 @@ class レース(models.Model):
     設定三着賞金=3000
     設定四着賞金=1000
     設定五着賞金=1000
+    設定開催費=20000
 
     class 状態選択肢(models.TextChoices):
         出走募集中 = "出走募集中", "出走募集中"
@@ -128,6 +129,7 @@ class レース(models.Model):
     三着賞金=models.IntegerField(default=設定三着賞金)
     四着賞金=models.IntegerField(default=設定四着賞金)
     五着賞金=models.IntegerField(default=設定五着賞金)
+    開催費=models.IntegerField(default=設定開催費)
     開催予定日時 = models.DateTimeField(default=datetime(2026,1,1))
     # KRA主催レースは ID=0 の登録者（KRA公式）へ紐づける
     開催者 = models.ForeignKey(
@@ -169,6 +171,7 @@ class レースTb(models.Model):
     馬体重差 = models.FloatField(default=0.0)
     斤量 = models.FloatField(verbose_name="斤量")
     斤量差 = models.FloatField(default=0.0)
+    is_自動出走 = models.BooleanField(default=False)
 
     # 以下、protcol.py（第3段階最終出力規格）と完全一致させた結果格納フィールド
     区間別着順 = models.JSONField(default=list, blank=True)

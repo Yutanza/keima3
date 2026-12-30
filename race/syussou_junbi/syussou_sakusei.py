@@ -19,10 +19,28 @@ def レース開催登録(spec: 開催規格) -> tuple[レース, bool]:
     )
 
 
+class error_出走上限超過(Exception):
+    """同一日の手動出走上限（3走）を超過した例外"""
+
+
 @transaction.atomic
 def 出走登録(spec: 出走規格) -> None:
-    """② 出走規格の内容をそのままレースTbへ保存する純粋な登録操作"""
+    """② 出走規格の内容をそのままレースTbへ保存する登録操作"""
     race = spec.レース
+
+    if not spec.is_自動出走:
+        開催日_str = race.レースID[:8]
+        for horse in spec.登録馬_list:
+            当日出走数 = レースTb.objects.filter(
+                馬=horse,
+                レース__レースID__startswith=開催日_str,
+                is_自動出走=False,
+            ).count()
+            if 当日出走数 >= 3:
+                raise error_出走上限超過(
+                    f"{horse.馬名} は当日すでに{当日出走数}走登録済みのため出走できません"
+                )
+
     既存数 = レースTb.objects.filter(レース=race).count()
 
     明細_list: list[レースTb] = []
@@ -39,6 +57,7 @@ def 出走登録(spec: 出走規格) -> None:
                 馬番=既存数 + offset,
                 馬体重=体重,
                 斤量=斤量,
+                is_自動出走=spec.is_自動出走,
             )
         )
 
@@ -63,7 +82,7 @@ def 出走確定(レースID: str) -> レース:
             )
         )
         補充馬_list = random.sample(候補馬_list, 不足数)
-        出走登録(出走規格(レース=race, 登録馬_list=補充馬_list))
+        出走登録(出走規格(レース=race, 登録馬_list=補充馬_list, is_自動出走=True))
 
     # 2. 全出走馬に枠番・馬番・体重差・斤量差を確定付与
     全出走_list = list(レースTb.objects.filter(レース=race).order_by("id"))
@@ -168,15 +187,16 @@ def 公催登録(開催年: int, 開催月: int, 開催日: int) -> list[レー�
             二着賞金=15000,
             三着賞金=9000,
             四着賞金=3000,
-            五着賞金=3000
-
+            五着賞金=3000,
+            開催費=0,
         )
+                    
         race, didCreate = レース開催登録(spec)
         if not didCreate:
             確定レース_list.append(race)
             continue
         出走馬_list = 所属全頭_list[hour * 出走数 : (hour + 1) * 出走数]
-        出走登録(出走規格(レース=race, 登録馬_list=出走馬_list))
+        出走登録(出走規格(レース=race, 登録馬_list=出走馬_list, is_自動出走=True))
         確定レース_list.append(出走確定(race.レースID))
 
     return 確定レース_list
@@ -198,7 +218,7 @@ def 開催引落(race: レース) -> None:
         + race.四着賞金
         + race.五着賞金
     )
-    引落額=賞金合計_int+規定開催費
+    引落額 = 賞金合計_int + race.開催費
     引落操作(引落額, race.開催者)
 
 
@@ -234,4 +254,4 @@ class 私催作成:
 def 私催出走登録(レースID: str, 登録馬: 馬) -> None:
     """3. 出走募集中の私催レースへ1頭ずつ出走登録する"""
     race = レース.objects.get(レースID=レースID)
-    出走登録(出走規格(レース=race, 登録馬_list=[登録馬]))
+    出走登録(出走規格(レース=race, 登録馬_list=[登録馬], is_自動出走=False))
